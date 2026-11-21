@@ -54,6 +54,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 
 import com.qualcomm.hardware.sparkfun.SparkFunOTOS;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 //import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 //import org.firstinspires.ftc.robotcore.external.hardware.camera.Camera;
@@ -148,6 +149,8 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
     Servo turret0;
     Servo turret1;
 
+    ElapsedTime mainLoopTimer;
+
     @Override
     public void runOpMode() {
 //        Rev9AxisImu.Parameters parameters = new Rev9AxisImu.Parameters(new Rev9AxisImuOrientationOnRobot(Rev9AxisImuOrientationOnRobot.LogoFacingDirection.UP, Rev9AxisImuOrientationOnRobot.I2cPortFacingDirection.BACKWARD));
@@ -167,7 +170,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         myOtos.setLinearUnit(DistanceUnit.INCH);
         myOtos.setAngularUnit(AngleUnit.DEGREES);
 
-        myOtos.setOffset(new SparkFunOTOS.Pose2D(-6, 0, 90));
+        myOtos.setOffset(new SparkFunOTOS.Pose2D(-6, 2, 0));
 
 
         frontLeftDrive = hardwareMap.get(DcMotor.class, "front_left_drive");
@@ -328,6 +331,9 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 
         // i hate this
         aToggler.currentState = true;
+
+        // timer to measure loop rate
+        mainLoopTimer = new ElapsedTime(ElapsedTime.Resolution.MILLISECONDS);
 
         int loopcounter = 0;
         while (opModeIsActive()) {
@@ -617,9 +623,9 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 //            webTelemetryStreamer.sendData("ySignal", ySignal);
 //            webTelemetryStreamer.sendData("rotationSignal", rotationSignal);
 
-            driveController.driveFieldRelative(-ySignal, -xSignal, rotationSignal);
+            driveController.driveFieldRelative(ySignal, -xSignal, rotationSignal);
         } else {
-            driveController.driveFieldRelative(jsrc(gamepad1.left_stick_y), -jsrc(gamepad1.left_stick_x), -jsrc(gamepad1.right_stick_x));
+            driveController.driveFieldRelative(-jsrc(gamepad1.left_stick_y), jsrc(gamepad1.left_stick_x), jsrc(gamepad1.right_stick_x));
 //            driveController.drive(jsrc(gamepad1.left_stick_y), -jsrc(gamepad1.left_stick_x), -jsrc(gamepad1.right_stick_x));
         }
 
@@ -753,6 +759,13 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 
 //        gamepad2.resetEdgeDetection();
         gamepad1.resetEdgeDetection(); // used to toggle otos test thing
+
+
+        // 10hz eek
+        double loopTimeMs = mainLoopTimer.milliseconds();
+        telemetry.addData("loop time ms: ", loopTimeMs);
+        telemetry.addData("rate hz: ", 1000/loopTimeMs);
+        mainLoopTimer.reset();
         telemetry.update();
     }
 
