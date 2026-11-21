@@ -146,6 +146,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
     boolean doingOtosTest = false;
 
     Servo turret0;
+    Servo turret1;
 
     @Override
     public void runOpMode() {
@@ -180,6 +181,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         feeder = hardwareMap.get(DcMotor.class, "feeder");
 
         turret0 = hardwareMap.get(Servo.class, "turret0");
+        turret1 = hardwareMap.get(Servo.class, "turret1");
 
         shooterL_spt = new MotorSpeedTracker(shooterL, 28);
         shooterR_spt = new MotorSpeedTracker(shooterR, 28);
@@ -262,11 +264,11 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 
 
 
-        intake.setDirection(DcMotor.Direction.FORWARD);
+        intake.setDirection(DcMotor.Direction.REVERSE);
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-//        feeder.setDirection(DcMotor.Direction.REVERSE);
-        feeder.setDirection(DcMotor.Direction.FORWARD);
+        feeder.setDirection(DcMotor.Direction.REVERSE);
+//        feeder.setDirection(DcMotor.Direction.FORWARD);
         feeder.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         shooterR.setDirection(DcMotor.Direction.FORWARD);
@@ -439,9 +441,11 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 //        }
 
 
-        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
-        telemetry.addData("# AprilTags Detected", currentDetections.size());
-        telemetry.addData("FPS: ", visionPortal.getFps());
+        if (aprilTag != null) {
+            List<AprilTagDetection> currentDetections = aprilTag.getDetections();
+            telemetry.addData("# AprilTags Detected", currentDetections.size());
+            telemetry.addData("FPS: ", visionPortal.getFps());
+        }
 
 
 
@@ -474,8 +478,11 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 //        } else {
         if (true) {
             // turret
-            double a = (double) (webInterface.getParameter("turretAngleRange") * gamepad1.right_stick_y);
+//            double in_value = gamepad1.right_stick_y;
+            double in_value = gamepad1.right_trigger - gamepad1.left_trigger;
+            double a = (double) (webInterface.getParameter("turretAngleRange") * in_value);
             turret0.setPosition((a + 1) / 2);
+            turret1.setPosition((a + 1) / 2);
         }
 
 
