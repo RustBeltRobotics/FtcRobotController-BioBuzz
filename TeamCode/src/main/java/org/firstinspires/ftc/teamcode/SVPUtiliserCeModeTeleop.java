@@ -151,8 +151,14 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 
     ElapsedTime mainLoopTimer;
 
+    PerfTimer perftime;
+
     @Override
     public void runOpMode() {
+        perftime = new PerfTimer();
+
+        perftime.start("init");
+
 //        Rev9AxisImu.Parameters parameters = new Rev9AxisImu.Parameters(new Rev9AxisImuOrientationOnRobot(Rev9AxisImuOrientationOnRobot.LogoFacingDirection.UP, Rev9AxisImuOrientationOnRobot.I2cPortFacingDirection.BACKWARD));
 //        imu = hardwareMap.get(Rev9AxisImu.class, "external_imu");
 
@@ -335,6 +341,8 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         // timer to measure loop rate
         mainLoopTimer = new ElapsedTime(ElapsedTime.Resolution.MILLISECONDS);
 
+        perftime.end("init");
+
         int loopcounter = 0;
         while (opModeIsActive()) {
             loop2(loopcounter++);
@@ -356,6 +364,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
     }
 
     public void loop2(int loopcounter) {
+        perftime.start("loop");
         telemetry.addLine("Press A to reset Yaw");
         telemetry.addLine("Hold left bumper to drive in robot relative");
         telemetry.addLine("The left joystick sets the robot direction");
@@ -387,6 +396,11 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 //            doingOtosTest = false;
 //        }
 
+
+        perftime.print("loop", "a");
+
+        perftime.start("web_coefs0");
+
         driveController.drivingPID.setCoefs(
                 webInterface.getParameter("Kp_drive"),
                 webInterface.getParameter("Ki_drive"),
@@ -415,6 +429,34 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
                         webInterface.getParameter("Kf_shooter")
                 )
         );
+
+
+        otosXController.setCoefs(
+                webInterface.getParameter("Kp_otos"),
+                webInterface.getParameter("Ki_otos"),
+                webInterface.getParameter("Kd_otos")
+        );
+
+        otosYController.setCoefs(
+                webInterface.getParameter("Kp_otos"),
+                webInterface.getParameter("Ki_otos"),
+                webInterface.getParameter("Kd_otos")
+        );
+
+        otosRotationController.setCoefs(
+                webInterface.getParameter("Kp_otosh"),
+                webInterface.getParameter("Ki_otosh"),
+                webInterface.getParameter("Kd_otosh")
+        );
+
+        apriltagRotationController.setCoefs(
+                webInterface.getParameter("Kp_aprilh"),
+                webInterface.getParameter("Ki_aprilh"),
+                webInterface.getParameter("Kd_aprilh")
+        );
+
+        perftime.end("web_coefs0");
+        perftime.print("loop", "webcoefs");
 
 //        System.out.print("hashfuaehwoigfheraoiwghioe: ");
 //        System.out.println(webInterface.getParameter("Kp_drive"));
@@ -446,12 +488,12 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 //            }
 //        }
 
-
         if (aprilTag != null) {
             List<AprilTagDetection> currentDetections = aprilTag.getDetections();
             telemetry.addData("# AprilTags Detected", currentDetections.size());
             telemetry.addData("FPS: ", visionPortal.getFps());
         }
+        perftime.print("loop", "apriltag");
 
 
 
@@ -490,6 +532,8 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
             turret0.setPosition((a + 1) / 2);
             turret1.setPosition((a + 1) / 2);
         }
+        perftime.print("loop", "turret");
+
 
 
 //        for (AprilTagDetection detection : currentDetections) {
@@ -504,8 +548,10 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 //            }
 //        }
 
+        perftime.start("web_telemetry");
+
         // send slower to stop network getting backed up (maybe it would help if I don't flush data inside of sendData - oh wait I'm already doing that)
-        if (true) {
+        if (false) {
 //        if (loopcounter % 2 == 0) {
 //            if (currentDetections.size() > 0) {
 //                AprilTagDetection detection = currentDetections.get(0);
@@ -597,6 +643,10 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
             }
         }
 
+        perftime.end("web_telemetry");
+        perftime.print("loop", "telem");
+
+
         // TODO: make opmode just to test every motors' current draw individually under no load
 
         double invert_all_emergency = ((Math.min((gamepad1.left_bumper ? 1 : 0) + (gamepad2.left_bumper ? 1 : 0), 1.0)) * 2 - 1);
@@ -607,6 +657,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 //            imu.resetYaw();
 //        }
 
+        perftime.start("drive");
         if (gamepad1.x) {
             telemetry.addLine("otosTest");
 
@@ -628,6 +679,11 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
             driveController.driveFieldRelative(-jsrc(gamepad1.left_stick_y), jsrc(gamepad1.left_stick_x), jsrc(gamepad1.right_stick_x));
 //            driveController.drive(jsrc(gamepad1.left_stick_y), -jsrc(gamepad1.left_stick_x), -jsrc(gamepad1.right_stick_x));
         }
+        perftime.end("drive");
+
+        perftime.print("loop", "drive");
+
+
 
         yToggler.update(gamepad1.y);
 
@@ -710,30 +766,10 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         ((DcMotorEx) shooterR).setVelocity(shooterSpeed);
         ((DcMotorEx) shooterL).setVelocity(shooterSpeed);
 
-        
-        otosXController.setCoefs(
-                webInterface.getParameter("Kp_otos"),
-                webInterface.getParameter("Ki_otos"),
-                webInterface.getParameter("Kd_otos")
-        );
+        perftime.print("loop", "shooter");
 
-        otosYController.setCoefs(
-                webInterface.getParameter("Kp_otos"),
-                webInterface.getParameter("Ki_otos"),
-                webInterface.getParameter("Kd_otos")
-        );
 
-        otosRotationController.setCoefs(
-                webInterface.getParameter("Kp_otosh"),
-                webInterface.getParameter("Ki_otosh"),
-                webInterface.getParameter("Kd_otosh")
-        );
 
-        apriltagRotationController.setCoefs(
-                webInterface.getParameter("Kp_aprilh"),
-                webInterface.getParameter("Ki_aprilh"),
-                webInterface.getParameter("Kd_aprilh")
-        );
 
         // OTOS position PID test:
 //        if (doingOtosTest) {
@@ -767,6 +803,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         telemetry.addData("rate hz: ", 1000/loopTimeMs);
         mainLoopTimer.reset();
         telemetry.update();
+        perftime.end("loop");
     }
 
     private void initAprilTag() {
