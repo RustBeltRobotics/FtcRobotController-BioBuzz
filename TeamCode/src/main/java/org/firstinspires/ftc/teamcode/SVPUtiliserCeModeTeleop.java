@@ -623,7 +623,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 //            webTelemetryStreamer.sendData("ySignal", ySignal);
 //            webTelemetryStreamer.sendData("rotationSignal", rotationSignal);
 
-            driveController.driveFieldRelative(ySignal, -xSignal, rotationSignal);
+            driveController.driveFieldRelative(ySignal, xSignal, -rotationSignal);
         } else {
             driveController.driveFieldRelative(-jsrc(gamepad1.left_stick_y), jsrc(gamepad1.left_stick_x), jsrc(gamepad1.right_stick_x));
 //            driveController.drive(jsrc(gamepad1.left_stick_y), -jsrc(gamepad1.left_stick_x), -jsrc(gamepad1.right_stick_x));
