@@ -154,6 +154,9 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
     PerfTimer perftime;
 
     double turretAngle;
+    boolean turretResetReleaseRequiredL;
+    boolean turretResetReleaseRequiredR;
+
 
     @Override
     public void runOpMode() {
@@ -535,9 +538,21 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 
             double in_value = gamepad1.right_trigger - gamepad1.left_trigger;
 
-            if (gamepad1.right_trigger > 0.3 && gamepad1.left_trigger > 0.3) {
+            boolean r = gamepad1.right_trigger > 0.3;
+            boolean l = gamepad1.left_trigger > 0.3;
+
+            if (r && l) {
                 // reset
                 turretAngle = 0;
+                turretResetReleaseRequiredL = true;
+                turretResetReleaseRequiredR = true;
+            } else if (turretResetReleaseRequiredL || turretResetReleaseRequiredR) {
+                if (!r) {
+                    turretResetReleaseRequiredR = false;
+                }
+                if (!l) {
+                    turretResetReleaseRequiredL = false;
+                }
             } else {
                 turretAngle += 0.4 * in_value;
                 double limit = webInterface.getParameter("turretAngleRange");
