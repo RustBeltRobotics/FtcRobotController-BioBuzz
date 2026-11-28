@@ -153,6 +153,8 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 
     PerfTimer perftime;
 
+    double turretAngle;
+
     @Override
     public void runOpMode() {
         perftime = new PerfTimer();
@@ -420,6 +422,8 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
                         webInterface.getParameter("Kf_shooter")
                 )
         );
+        perftime.print("loop", "shooterL_PIDF");
+
 
         ((DcMotorEx) shooterR).setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(
@@ -429,6 +433,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
                         webInterface.getParameter("Kf_shooter")
                 )
         );
+        perftime.print("loop", "shooterR_PIDF");
 
 
         otosXController.setCoefs(
@@ -527,10 +532,25 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         if (true) {
             // turret
 //            double in_value = gamepad1.right_stick_y;
+
             double in_value = gamepad1.right_trigger - gamepad1.left_trigger;
-            double a = (double) (webInterface.getParameter("turretAngleRange") * in_value);
-            turret0.setPosition((a + 1) / 2);
-            turret1.setPosition((a + 1) / 2);
+
+            if (gamepad1.right_trigger > 0.3 && gamepad1.left_trigger > 0.3) {
+                // reset
+                turretAngle = 0;
+            } else {
+                turretAngle += 0.4 * in_value;
+                double limit = webInterface.getParameter("turretAngleRange");
+                if (turretAngle > limit) {
+                    turretAngle = limit;
+                } else if (turretAngle < -limit) {
+                    turretAngle = -limit;
+                }
+            }
+
+//            double a = (double) (webInterface.getParameter("turretAngleRange") * in_value);
+            turret0.setPosition((turretAngle + 1) / 2);
+            turret1.setPosition((turretAngle + 1) / 2);
         }
         perftime.print("loop", "turret");
 
@@ -551,7 +571,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         perftime.start("web_telemetry");
 
         // send slower to stop network getting backed up (maybe it would help if I don't flush data inside of sendData - oh wait I'm already doing that)
-        if (false) {
+        if (true) {
 //        if (loopcounter % 2 == 0) {
 //            if (currentDetections.size() > 0) {
 //                AprilTagDetection detection = currentDetections.get(0);
@@ -760,13 +780,17 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         // y apirltag thign
 
         ((DcMotorEx) intake).setVelocity(reversalSignal * boolToDoubleBecauseItWontCast(gamepad1.left_bumper) * webInterface.getParameter("intake_speed"));
+        perftime.print("loop", "intake_velocity");
         ((DcMotorEx) feeder).setVelocity(-reversalSignal * boolToDoubleBecauseItWontCast(gamepad1.a) * webInterface.getParameter("feeder_speed"));
+        perftime.print("loop", "feeder_velocity");
 
         double shooterSpeed = boolToDoubleBecauseItWontCast(aToggler.currentState) * shooter_speed * hardcoded_ticks_per_revolution / 60.0;
         ((DcMotorEx) shooterR).setVelocity(shooterSpeed);
+        perftime.print("loop", "shoterR_velocity");
+
         ((DcMotorEx) shooterL).setVelocity(shooterSpeed);
 
-        perftime.print("loop", "shooter");
+        perftime.print("loop", "shoterL_velocity");
 
 
 
