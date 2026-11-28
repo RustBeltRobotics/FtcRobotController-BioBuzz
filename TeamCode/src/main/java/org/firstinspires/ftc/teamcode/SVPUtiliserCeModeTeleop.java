@@ -44,6 +44,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.vision.VisionPortal;
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
@@ -157,6 +158,8 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
     boolean turretResetReleaseRequiredL;
     boolean turretResetReleaseRequiredR;
 
+    double apriltagrollhorribletesting;
+    boolean sawapriltagthing = false;
 
     @Override
     public void runOpMode() {
@@ -257,7 +260,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 //        webInterface.addParameter("Kd_otosh", 0.0, 1);
 
 
-        webInterface.addParameter("Kp_aprilh", 0.0007, 1);
+        webInterface.addParameter("Kp_aprilh", 0.003, 1);
         webInterface.addParameter("Ki_aprilh", 0.000002, 1);
         webInterface.addParameter("Kd_aprilh", 0.004, 1);
 
@@ -496,10 +499,57 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 //            }
 //        }
 
+        sawapriltagthing = false;
         if (aprilTag != null) {
             List<AprilTagDetection> currentDetections = aprilTag.getDetections();
             telemetry.addData("# AprilTags Detected", currentDetections.size());
             telemetry.addData("FPS: ", visionPortal.getFps());
+
+            for (AprilTagDetection detection : currentDetections) {
+
+                if (detection instanceof AprilTagSingleDetection) {
+
+                    AprilTagSingleDetection single =
+                            (AprilTagSingleDetection) detection;
+
+                    telemetry.addData("Type", "Single Tag");
+                    telemetry.addData("ID", single.id);
+
+                    if (single.metadata != null) {
+                        telemetry.addData("Name", single.metadata.name);
+                    }
+
+                } else if (detection instanceof AprilTagClusterDetection) {
+
+                    AprilTagClusterDetection cluster =
+                            (AprilTagClusterDetection) detection;
+
+                    telemetry.addData("Type", "Cluster");
+                    telemetry.addData("Cluster Name", cluster.metadata.name);
+                    telemetry.addData("Visible", "%d%%",
+                            cluster.percentClusterFound);
+
+                }
+
+                if (detection.ftcPose != null) {
+                    telemetry.addData("Range (in)", "%.1f",
+                            detection.ftcPose.range);
+                    telemetry.addData("Bearing", "%.1f",
+                            detection.ftcPose.bearing);
+                    telemetry.addData("Roll", "%.1f",
+                            detection.ftcPose.roll);
+
+                    apriltagrollhorribletesting = detection.ftcPose.roll;
+                    sawapriltagthing = true;
+
+                }
+
+                telemetry.addLine("------------------");
+
+                // only show first detection (very lazy)
+                break;
+            }
+
         }
         perftime.print("loop", "apriltag");
 
@@ -532,7 +582,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 //                    turret0.setPosition(npos);
 //            }
 //        } else {
-        if (true) {
+        if (!gamepad1.y) {
             // turret
 //            double in_value = gamepad1.right_stick_y;
 
@@ -566,7 +616,28 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 //            double a = (double) (webInterface.getParameter("turretAngleRange") * in_value);
             turret0.setPosition((turretAngle + 1) / 2);
             turret1.setPosition((turretAngle + 1) / 2);
+        } else {
+            telemetry.addLine("apriltag aiming");
+            if (sawapriltagthing) {
+                apriltagRotationController.setTarget(0); // 300 pixels
+
+                double rotationSignal = apriltagRotationController.loop(apriltagrollhorribletesting);
+
+                turretAngle += rotationSignal;
+
+                double mx = webInterface.getParameter("turretAngleRange");
+                if (turretAngle > mx) {
+                    turretAngle = mx;
+                }
+                if (turretAngle < -mx) {
+                    turretAngle = -mx;
+                }
+
+                turret0.setPosition((turretAngle + 1) / 2);
+                turret1.setPosition((turretAngle + 1) / 2);
+            }
         }
+
         perftime.print("loop", "turret");
 
 
@@ -861,6 +932,8 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
                         AprilTagGameDatabase.getBioBuzzTagLibrary()
                 )
                 .build();
+
+        this.aprilTag = aprilTag;
 
 
         VisionPortal.Builder builder = new VisionPortal.Builder();
