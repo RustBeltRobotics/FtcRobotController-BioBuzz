@@ -539,15 +539,14 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
                     telemetry.addData("Roll", "%.1f",
                             detection.ftcPose.roll);
 
-                    apriltagrollhorribletesting = detection.ftcPose.roll;
-                    sawapriltagthing = true;
+                    if (!sawapriltagthing) { // only use first one
+                        apriltagrollhorribletesting = detection.ftcPose.roll;
+                        sawapriltagthing = true;
+                    }
 
                 }
 
                 telemetry.addLine("------------------");
-
-                // only show first detection (very lazy)
-                break;
             }
 
         }
@@ -582,7 +581,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 //                    turret0.setPosition(npos);
 //            }
 //        } else {
-        if (!gamepad1.y) {
+        if (!yToggler.currentState) {
             // turret
 //            double in_value = gamepad1.right_stick_y;
 
