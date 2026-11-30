@@ -94,63 +94,36 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
     DcMotor frontRightDrive;
     DcMotor backLeftDrive;
     DcMotor backRightDrive;
-
     DcMotor shooterL;
-
-
     DcMotor intake;
-
     DcMotor feeder;
-
     DcMotor shooterR;
-
-//    Rev9AxisImu imu;
-
+    // Rev9AxisImu imu;
     IMU imu;
-
-//    Orientation angles;
-
+    // Orientation angles
     SparkFunOTOS.Pose2D otos0Pos;
-
     WebTelemetryStreamer webTelemetryStreamer;
-
     WebInterface webInterface;
-
-    boolean shooterToggle = false;
-    boolean lastGamepadX = false;
-
     Toggler aToggler = new Toggler();
     Toggler yToggler = new Toggler();
-
-
     DriveController driveController;
-
     SparkFunOTOS myOtos;
-
     PIDController otosXController;
     PIDController otosYController;
-
     PIDController otosRotationController;
     PIDController apriltagRotationController;
-
     MotorSpeedTracker shooterL_spt;
     MotorSpeedTracker shooterR_spt;
-
     private static final boolean USE_WEBCAM = true;
     private AprilTagProcessor aprilTag;
     private VisionPortal visionPortal;
-
     Servo turret0;
     Servo turret1;
-
     ElapsedTime mainLoopTimer;
-
     PerfTimer perftime;
-
     double turretAngle;
     boolean turretResetReleaseRequiredL;
     boolean turretResetReleaseRequiredR;
-
     double apriltagrollhorribletesting;
     boolean sawapriltagthing = false;
 
@@ -528,7 +501,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         }
 
         perftime.print("loop", "turret");
-        
+
 
         perftime.start("web_telemetry");
 
@@ -689,13 +662,6 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         visionPortal = builder.build();
     }
 
-    String formatAngle(AngleUnit angleUnit, double angle) {
-        return formatDegrees(AngleUnit.DEGREES.fromUnit(angleUnit, angle));
-    }
-
-    String formatDegrees(double degrees){
-        return String.format(Locale.getDefault(), "%.1f", AngleUnit.DEGREES.normalize(degrees));
-    }
 
     private double jsrc(double power) {
 //        double a = 3.7;
