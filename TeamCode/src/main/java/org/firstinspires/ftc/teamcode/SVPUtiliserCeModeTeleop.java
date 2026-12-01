@@ -57,6 +57,9 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.hardware.sparkfun.SparkFunOTOS;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import com.qualcomm.hardware.lynx.LynxModule;
+
+
 //import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 //import org.firstinspires.ftc.robotcore.external.hardware.camera.Camera;
 //import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
@@ -121,6 +124,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
     Servo turret1;
     ElapsedTime mainLoopTimer;
     PerfTimer perftime;
+    List<LynxModule> hubs;
     double turretAngle;
     boolean turretResetReleaseRequiredL;
     boolean turretResetReleaseRequiredR;
@@ -165,6 +169,11 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 
         turret0 = hardwareMap.get(Servo.class, "turret0");
         turret1 = hardwareMap.get(Servo.class, "turret1");
+
+
+        // caching
+        hubs = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule hub : hubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
 
         shooterL_spt = new MotorSpeedTracker(shooterL, 28);
         shooterR_spt = new MotorSpeedTracker(shooterR, 28);
@@ -301,6 +310,9 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
     }
 
     public void loop2(int loopcounter) {
+        // flush cache once
+        for (LynxModule hub : hubs) hub.clearBulkCache();
+
         perftime.start("loop");
         telemetry.addLine("Press A to reset Yaw");
         telemetry.addLine("Hold left bumper to drive in robot relative");
