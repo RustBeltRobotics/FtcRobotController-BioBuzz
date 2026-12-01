@@ -442,7 +442,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
                             detection.ftcPose.roll);
 
                     if (!sawapriltagthing) { // only use first one
-                        apriltagrollhorribletesting = detection.ftcPose.roll;
+                        apriltagrollhorribletesting = detection.ftcPose.bearing;
                         sawapriltagthing = true;
                     }
 
@@ -506,10 +506,12 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
                 if (turretAngle < -mx) {
                     turretAngle = -mx;
                 }
-
-                turret0.setPosition((turretAngle + 1) / 2);
-                turret1.setPosition((turretAngle + 1) / 2);
+            } else {
+                turretAngle = 0;
             }
+            telemetry.addData("turretAngle tgt", turretAngle);
+            turret0.setPosition((turretAngle + 1) / 2);
+            turret1.setPosition((turretAngle + 1) / 2);
         }
 
         perftime.print("loop", "turret");
@@ -521,16 +523,16 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         if (true) {
             double horrible_coefficient = 20;
 
-            webTelemetryStreamer.sendData("shooterL_current", ((DcMotorEx) shooterL).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
+//            webTelemetryStreamer.sendData("shooterL_current", ((DcMotorEx) shooterL).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
             webTelemetryStreamer.sendData("shooterL_speed", horrible_coefficient * ((DcMotorEx) shooterL).getVelocity(AngleUnit.DEGREES) / 6.0);
 
-            webTelemetryStreamer.sendData("shooterR_current", ((DcMotorEx) shooterR).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
+//            webTelemetryStreamer.sendData("shooterR_current", ((DcMotorEx) shooterR).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
             webTelemetryStreamer.sendData("shooterR_speed", horrible_coefficient * ((DcMotorEx) shooterR).getVelocity(AngleUnit.DEGREES) / 6.0);
 
-            webTelemetryStreamer.sendData("feeder_current", ((DcMotorEx) feeder).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
+//            webTelemetryStreamer.sendData("feeder_current", ((DcMotorEx) feeder).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
             webTelemetryStreamer.sendData("feeder_speed", horrible_coefficient * ((DcMotorEx) feeder).getVelocity(AngleUnit.DEGREES) / 6.0);
 
-            webTelemetryStreamer.sendData("intake_current", ((DcMotorEx) intake).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
+//            webTelemetryStreamer.sendData("intake_current", ((DcMotorEx) intake).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
             webTelemetryStreamer.sendData("intake_speed", horrible_coefficient * ((DcMotorEx) intake).getVelocity(AngleUnit.DEGREES) / 6.0);
 
             webTelemetryStreamer.sendData("SPintake_speed", webInterface.getParameter("intake_speed"));
@@ -556,10 +558,10 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
             webTelemetryStreamer.sendData("otos0_h", otos0Pos.h);
 
             // get voltage sensor (there are two one is on the expansion hub and this is not ideal as it does not specify which one to use)
-            for (VoltageSensor sensor : hardwareMap.voltageSensor) {
-                webTelemetryStreamer.sendData("battery_voltage", sensor.getVoltage());
-                break;
-            }
+//            for (VoltageSensor sensor : hardwareMap.voltageSensor) {
+//                webTelemetryStreamer.sendData("battery_voltage", sensor.getVoltage());
+//                break;
+//            }
         }
 
         perftime.end("web_telemetry");
