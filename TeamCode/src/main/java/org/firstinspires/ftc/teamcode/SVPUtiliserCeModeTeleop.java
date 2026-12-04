@@ -130,6 +130,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
     boolean turretResetReleaseRequiredR;
     double apriltagrollhorribletesting;
     boolean sawapriltagthing = false;
+    ElapsedTime aprilTagSeenTimer;
 
     @Override
     public void runOpMode() {
@@ -187,7 +188,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         // webInterface.addParameter("shooter_power", 0.6);
         // webInterface.addParameter("feeder_power", 0.6); //0.4
 
-        webInterface.addParameter("shooter_speed", 1714, 5000);
+        webInterface.addParameter("shooter_speed", 3181, 5000);
         webInterface.addParameter("feeder_speed", 2500, 4000);
         webInterface.addParameter("intake_speed", 2500, 5000);
 
@@ -199,7 +200,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 
         PIDFCoefficients defaults_shooter =((DcMotorEx) shooterL).getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        defaults_shooter.p = 90; // set default
+        defaults_shooter.p = 50; // set default
 
         webInterface.addParameter("Kp_shooter", defaults_shooter.p);
         webInterface.addParameter("Ki_shooter", defaults_shooter.i);
@@ -227,7 +228,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         webInterface.addParameter("Kd_otosh", 0.009, 1);
 
 
-        webInterface.addParameter("Kp_aprilh", 0.003, 1);
+        webInterface.addParameter("Kp_aprilh", 0.002, 1);
         webInterface.addParameter("Ki_aprilh", 0.000002, 1);
         webInterface.addParameter("Kd_aprilh", 0.004, 1);
 
@@ -286,6 +287,8 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 
         // timer to measure loop rate
         mainLoopTimer = new ElapsedTime(ElapsedTime.Resolution.MILLISECONDS);
+
+        aprilTagSeenTimer = new ElapsedTime(ElapsedTime.Resolution.MILLISECONDS);
 
         perftime.end("init");
 
@@ -444,6 +447,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
                     if (!sawapriltagthing) { // only use first one
                         apriltagrollhorribletesting = detection.ftcPose.bearing;
                         sawapriltagthing = true;
+                        aprilTagSeenTimer.reset();
                     }
 
                 }
@@ -492,7 +496,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
             turret1.setPosition((turretAngle + 1) / 2);
         } else {
             telemetry.addLine("apriltag aiming");
-            if (sawapriltagthing) {
+            if (aprilTagSeenTimer.milliseconds() < 2000) {
                 apriltagRotationController.setTarget(0); // 300 pixels
 
                 double rotationSignal = apriltagRotationController.loop(apriltagrollhorribletesting);
@@ -523,16 +527,16 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         if (true) {
             double horrible_coefficient = 20;
 
-//            webTelemetryStreamer.sendData("shooterL_current", ((DcMotorEx) shooterL).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
+            webTelemetryStreamer.sendData("shooterL_current", ((DcMotorEx) shooterL).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
             webTelemetryStreamer.sendData("shooterL_speed", horrible_coefficient * ((DcMotorEx) shooterL).getVelocity(AngleUnit.DEGREES) / 6.0);
 
-//            webTelemetryStreamer.sendData("shooterR_current", ((DcMotorEx) shooterR).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
+            webTelemetryStreamer.sendData("shooterR_current", ((DcMotorEx) shooterR).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
             webTelemetryStreamer.sendData("shooterR_speed", horrible_coefficient * ((DcMotorEx) shooterR).getVelocity(AngleUnit.DEGREES) / 6.0);
 
-//            webTelemetryStreamer.sendData("feeder_current", ((DcMotorEx) feeder).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
+            webTelemetryStreamer.sendData("feeder_current", ((DcMotorEx) feeder).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
             webTelemetryStreamer.sendData("feeder_speed", horrible_coefficient * ((DcMotorEx) feeder).getVelocity(AngleUnit.DEGREES) / 6.0);
 
-//            webTelemetryStreamer.sendData("intake_current", ((DcMotorEx) intake).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
+            webTelemetryStreamer.sendData("intake_current", ((DcMotorEx) intake).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
             webTelemetryStreamer.sendData("intake_speed", horrible_coefficient * ((DcMotorEx) intake).getVelocity(AngleUnit.DEGREES) / 6.0);
 
             webTelemetryStreamer.sendData("SPintake_speed", webInterface.getParameter("intake_speed"));
@@ -558,10 +562,10 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
             webTelemetryStreamer.sendData("otos0_h", otos0Pos.h);
 
             // get voltage sensor (there are two one is on the expansion hub and this is not ideal as it does not specify which one to use)
-//            for (VoltageSensor sensor : hardwareMap.voltageSensor) {
-//                webTelemetryStreamer.sendData("battery_voltage", sensor.getVoltage());
-//                break;
-//            }
+            for (VoltageSensor sensor : hardwareMap.voltageSensor) {
+                webTelemetryStreamer.sendData("battery_voltage", sensor.getVoltage());
+                break;
+            }
         }
 
         perftime.end("web_telemetry");
