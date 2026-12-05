@@ -122,6 +122,8 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
     private VisionPortal visionPortal;
     Servo turret0;
     Servo turret1;
+    Servo barofnoworkyyet0;
+    Servo barofnoworkyyet1;
     ElapsedTime mainLoopTimer;
     PerfTimer perftime;
     List<LynxModule> hubs;
@@ -147,7 +149,8 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 
         System.out.println("MAIN ACTUAL OPCODE YAY A");
 
-        myOtos = hardwareMap.get(SparkFunOTOS.class, "otos0");
+        myOtos = hardwareMap.tryGet(SparkFunOTOS.class, "otos0");
+
         System.out.println("calibrating otos IMU");
         myOtos.calibrateImu();
         myOtos.resetTracking();
@@ -171,6 +174,8 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         turret0 = hardwareMap.get(Servo.class, "turret0");
         turret1 = hardwareMap.get(Servo.class, "turret1");
 
+        barofnoworkyyet0 = hardwareMap.get(Servo.class, "barofnoworkyyet0");
+        barofnoworkyyet1 = hardwareMap.get(Servo.class, "barofnoworkyyet1");
 
         // caching
         hubs = hardwareMap.getAll(LynxModule.class);
@@ -533,6 +538,9 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
             turret0.setPosition((turretAngle + 1) / 2);
             turret1.setPosition((turretAngle + 1) / 2);
         }
+
+        barofnoworkyyet0.setPosition((gamepad2.right_stick_x + 1) / 2);
+        barofnoworkyyet1.setPosition((-gamepad2.right_stick_x + 1) / 2);
 
         perftime.print("loop", "turret");
 
