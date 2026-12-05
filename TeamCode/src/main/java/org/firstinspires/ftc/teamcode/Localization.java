@@ -50,7 +50,7 @@ public class Localization {
         myOtos.setLinearUnit(DistanceUnit.INCH);
         myOtos.setAngularUnit(AngleUnit.DEGREES);
 
-        myOtos.setOffset(new SparkFunOTOS.Pose2D(-6, 2, 0));
+        myOtos.setOffset(new SparkFunOTOS.Pose2D(-6, 2, -90));
     }
 
     public void updatePosition() {

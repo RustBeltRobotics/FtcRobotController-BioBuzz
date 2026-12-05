@@ -119,18 +119,18 @@ public class SVPUtiliserCeModeTeleop extends Robot {
         // ---
 
         // adjust these
-        webInterface.addParameter("Kp_otos", 0.08, 1);
+        webInterface.addParameter("Kp_otos", 0.047, 0.15);
         webInterface.addParameter("Ki_otos", 0.00003, 1);
-        webInterface.addParameter("Kd_otos", 0.125, 1);
+        webInterface.addParameter("Kd_otos", 0.067, 0.3);
 
         webInterface.addParameter("Kp_otosh", 0.01, 1);
         webInterface.addParameter("Ki_otosh", 0.00001, 1);
         webInterface.addParameter("Kd_otosh", 0.009, 1);
 
 
-        webInterface.addParameter("Kp_aprilh", 0.002, 1);
-        webInterface.addParameter("Ki_aprilh", 0.000002, 1);
-        webInterface.addParameter("Kd_aprilh", 0.004, 1);
+        webInterface.addParameter("Kp_aprilh", 0.002, 0.05);
+        webInterface.addParameter("Ki_aprilh", 0.000002, 0.001);
+        webInterface.addParameter("Kd_aprilh", 0.004, 0.05);
 
         //
         webInterface.addParameter("turretAngleRange", 0.49, 1);
