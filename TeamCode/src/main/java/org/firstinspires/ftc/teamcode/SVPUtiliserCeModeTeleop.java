@@ -28,52 +28,23 @@
  */
 package org.firstinspires.ftc.teamcode;
 
-import com.qualcomm.hardware.rev.Rev9AxisImu;
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
-import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
-import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.vision.VisionPortal;
-import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
-import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
-import com.qualcomm.robotcore.hardware.IMU;
 
-import com.qualcomm.robotcore.hardware.Servo;
-
-
-import com.qualcomm.hardware.sparkfun.SparkFunOTOS;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import com.qualcomm.hardware.lynx.LynxModule;
-
-
-//import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
-//import org.firstinspires.ftc.robotcore.external.hardware.camera.Camera;
-//import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-//import org.firstinspires.ftc.robotcore.external.matrices.VectorF;
-
-
 
 import java.util.ArrayList;
 import java.util.Arrays;
 
 import java.io.IOException;
-import java.util.Locale;
-
-import java.util.List;
 
 
 /*
@@ -91,48 +62,16 @@ import java.util.List;
  *
  */
 @TeleOp(name = "Robot: Field Relative Mecanum Drive MAIN YAY", group = "Robot")
-public class SVPUtiliserCeModeTeleop extends LinearOpMode {
-    // This declares the four motors needed
-    DcMotor frontLeftDrive;
-    DcMotor frontRightDrive;
-    DcMotor backLeftDrive;
-    DcMotor backRightDrive;
-    DcMotor shooterL;
-    DcMotor intake;
-    DcMotor feeder;
-    DcMotor shooterR;
-    // Rev9AxisImu imu;
-    IMU imu;
-    // Orientation angles
-    SparkFunOTOS.Pose2D otos0Pos;
+public class SVPUtiliserCeModeTeleop extends Robot {
     WebTelemetryStreamer webTelemetryStreamer;
     WebInterface webInterface;
     Toggler aToggler = new Toggler();
     Toggler yToggler = new Toggler();
-    DriveController driveController;
-    SparkFunOTOS myOtos;
-    PIDController otosXController;
-    PIDController otosYController;
-    PIDController otosRotationController;
-    PIDController apriltagRotationController;
-    MotorSpeedTracker shooterL_spt;
-    MotorSpeedTracker shooterR_spt;
-    private static final boolean USE_WEBCAM = true;
-    private AprilTagProcessor aprilTag;
-    private VisionPortal visionPortal;
-    Servo turret0;
-    Servo turret1;
-    Servo barofnoworkyyet0;
-    Servo barofnoworkyyet1;
     ElapsedTime mainLoopTimer;
     PerfTimer perftime;
-    List<LynxModule> hubs;
-    double turretAngle;
-    boolean turretResetReleaseRequiredL;
-    boolean turretResetReleaseRequiredR;
-    double apriltagrollhorribletesting;
-    boolean sawapriltagthing = false;
-    ElapsedTime aprilTagSeenTimer;
+    Turret turret;
+    Localization localization;
+    LocalizationDrive localizationDrive;
 
     @Override
     public void runOpMode() {
@@ -140,49 +79,9 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 
         perftime.start("init");
 
-//        Rev9AxisImu.Parameters parameters = new Rev9AxisImu.Parameters(new Rev9AxisImuOrientationOnRobot(Rev9AxisImuOrientationOnRobot.LogoFacingDirection.UP, Rev9AxisImuOrientationOnRobot.I2cPortFacingDirection.BACKWARD));
-//        imu = hardwareMap.get(Rev9AxisImu.class, "external_imu");
+        initHardware();
 
-        Rev9AxisImu.Parameters parameters = new Rev9AxisImu.Parameters(new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD, RevHubOrientationOnRobot.UsbFacingDirection.UP));
-        imu = hardwareMap.get(IMU.class, "imu"); // internal IMU
-        imu.initialize(parameters);
-
-        System.out.println("MAIN ACTUAL OPCODE YAY A");
-
-        myOtos = hardwareMap.tryGet(SparkFunOTOS.class, "otos0");
-
-        System.out.println("calibrating otos IMU");
-        myOtos.calibrateImu();
-        myOtos.resetTracking();
-
-        myOtos.setLinearUnit(DistanceUnit.INCH);
-        myOtos.setAngularUnit(AngleUnit.DEGREES);
-
-        myOtos.setOffset(new SparkFunOTOS.Pose2D(-6, 2, 0));
-
-
-        frontLeftDrive = hardwareMap.get(DcMotor.class, "front_left_drive");
-        frontRightDrive = hardwareMap.get(DcMotor.class, "front_right_drive");
-        backLeftDrive = hardwareMap.get(DcMotor.class, "back_left_drive");
-        backRightDrive = hardwareMap.get(DcMotor.class, "back_right_drive");
-
-        shooterL = hardwareMap.get(DcMotor.class, "shooterL");
-        shooterR = hardwareMap.get(DcMotor.class, "shooterR");
-        intake = hardwareMap.get(DcMotor.class, "intake");
-        feeder = hardwareMap.get(DcMotor.class, "feeder");
-
-        turret0 = hardwareMap.get(Servo.class, "turret0");
-        turret1 = hardwareMap.get(Servo.class, "turret1");
-
-        barofnoworkyyet0 = hardwareMap.get(Servo.class, "barofnoworkyyet0");
-        barofnoworkyyet1 = hardwareMap.get(Servo.class, "barofnoworkyyet1");
-
-        // caching
-        hubs = hardwareMap.getAll(LynxModule.class);
-        for (LynxModule hub : hubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
-
-        shooterL_spt = new MotorSpeedTracker(shooterL, 28);
-        shooterR_spt = new MotorSpeedTracker(shooterR, 28);
+        localization = new Localization(myOtos);
 
         webTelemetryStreamer = new WebTelemetryStreamer(8886);
         webTelemetryStreamer.setChannels(new ArrayList<String>(Arrays.asList("shooterR_speed", "shooterR_current", "shooterL_speed", "shooterL_current", "intake_speed", "intake_current", "feeder_speed", "feeder_current", "SPshooter_speed", "SPfeeder_speed", "SPintake_speed", "battery_voltage", "otos0_x", "otos0_y", "otos0_h", "shooterL_speed_eec", "shooterR_speed_eec", "speed_backleft", "speed_backright", "speed_frontleft", "speed_frontright")));
@@ -215,13 +114,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         webInterface.addParameter("Kf_shooter", defaults_shooter.f);
 
 
-        // do not adjust these
-        otosXController = new PIDController(0.0, 0.0, 0.0);
-        otosYController = new PIDController(0.0, 0.0, 0.0);
-        otosRotationController = new PIDController(0.0, 0.0, 0.0);
-
-
-        apriltagRotationController = new PIDController(0.0, 0.0, 0.0);
+        turret = new Turret(turret0, turret1, telemetry, webInterface);
 
         // ---
 
@@ -251,37 +144,15 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         webInterfaceThread.start(); // start server
 
 
-        intake.setDirection(DcMotor.Direction.REVERSE);
-        intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
-        feeder.setDirection(DcMotor.Direction.REVERSE);
-//        feeder.setDirection(DcMotor.Direction.FORWARD);
-        feeder.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
-        shooterR.setDirection(DcMotor.Direction.FORWARD);
-        shooterR.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shooterL.setDirection(DcMotor.Direction.REVERSE);
-        shooterL.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
-
-//        imu = hardwareMap.get(IMU.class, "imu");
-        // This needs to be changed to match the orientation on your robot
-        RevHubOrientationOnRobot.LogoFacingDirection logoDirection =
-                RevHubOrientationOnRobot.LogoFacingDirection.RIGHT;
-        RevHubOrientationOnRobot.UsbFacingDirection usbDirection =
-                RevHubOrientationOnRobot.UsbFacingDirection.FORWARD;
-
-
         waitForStart();
 
-        driveController = new DriveController(imu, frontRightDrive, frontLeftDrive, backLeftDrive, backRightDrive, new PIDController(0.02, 0.001, 0.001));//new PIDController(0.0, 0.0, 0.0));
-        driveController.init();
+        localizationDrive = new LocalizationDrive(localization, telemetry, webInterface, imu, frontRightDrive, frontLeftDrive, backLeftDrive, backRightDrive);
 
 //        angles = imu.getRobotOrientation(AxesReference.INTRINSIC, AxesOrder.ZYX, AngleUnit.DEGREES);
 
 
 
-        otos0Pos = myOtos.getPosition();
+        localization.updatePosition();
 
         // imu is reset so this is 0
 //        driveController.yawZero = 0.0 - angles.firstAngle;
@@ -295,7 +166,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         // timer to measure loop rate
         mainLoopTimer = new ElapsedTime(ElapsedTime.Resolution.MILLISECONDS);
 
-        aprilTagSeenTimer = new ElapsedTime(ElapsedTime.Resolution.MILLISECONDS);
+        turret.initAprilTagSeenTimer();
 
         perftime.end("init");
 
@@ -329,35 +200,19 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         telemetry.addLine("The left joystick sets the robot direction");
         telemetry.addLine("Moving the right joystick left and right turns the robot");
 
-//        boolean doingOtosTest = gamepad1.back;
-
-        // dpad down to reset otos
-        if (gamepad1.dpad_down) {
-            myOtos.resetTracking();
-        }
-
-        otos0Pos = myOtos.getPosition();
+        localization.update(gamepad1);
 
         shooterL_spt.update();
         shooterR_spt.update();
 
 
-        driveController.setMeasuredYaw(otos0Pos.h);
+        localizationDrive.updateMeasuredYaw();
 
         perftime.print("loop", "a");
 
         perftime.start("web_coefs0");
 
-        driveController.drivingPID.setCoefs(
-                webInterface.getParameter("Kp_drive"),
-                webInterface.getParameter("Ki_drive"),
-                webInterface.getParameter("Kd_drive")
-        );
-
-//        driveController.drivingPID.deadbandSizeCoef = webInterface.getParameter("dbsizec");
-//        driveController.drivingPID.deadbandDepthCoef = webInterface.getParameter("dbdepthc");
-
-//        driveController.drivingPID.setDeadbandStuff(webInterface.getParameter("dbsizec"), webInterface.getParameter("dbdepthc"));
+        localizationDrive.updateCoefs();
 
         ((DcMotorEx) shooterL).setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(
@@ -380,30 +235,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         );
         perftime.print("loop", "shooterR_PIDF");
 
-
-        otosXController.setCoefs(
-                webInterface.getParameter("Kp_otos"),
-                webInterface.getParameter("Ki_otos"),
-                webInterface.getParameter("Kd_otos")
-        );
-
-        otosYController.setCoefs(
-                webInterface.getParameter("Kp_otos"),
-                webInterface.getParameter("Ki_otos"),
-                webInterface.getParameter("Kd_otos")
-        );
-
-        otosRotationController.setCoefs(
-                webInterface.getParameter("Kp_otosh"),
-                webInterface.getParameter("Ki_otosh"),
-                webInterface.getParameter("Kd_otosh")
-        );
-
-        apriltagRotationController.setCoefs(
-                webInterface.getParameter("Kp_aprilh"),
-                webInterface.getParameter("Ki_aprilh"),
-                webInterface.getParameter("Kd_aprilh")
-        );
+        turret.updateCoefs();
 
         perftime.end("web_coefs0");
         perftime.print("loop", "webcoefs");
@@ -411,133 +243,17 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 
         telemetry.addData("connection", imu.getConnectionInfo());
 
-        sawapriltagthing = false;
-        if (aprilTag != null) {
-            List<AprilTagDetection> currentDetections = aprilTag.getDetections();
-            telemetry.addData("# AprilTags Detected", currentDetections.size());
-            telemetry.addData("FPS: ", visionPortal.getFps());
-
-            double closestRange = 9999;
-            for (AprilTagDetection detection : currentDetections) {
-                if (detection instanceof AprilTagClusterDetection) {
-                    if (detection.ftcPose != null) {
-                        if (detection.ftcPose.range < closestRange) {
-                            closestRange = detection.ftcPose.range;
-                            apriltagrollhorribletesting = detection.ftcPose.bearing;
-                            sawapriltagthing = true;
-                            aprilTagSeenTimer.reset();
-                        }
-                    }
-                }
-            }
-
-            for (AprilTagDetection detection : currentDetections) {
-
-                if (detection instanceof AprilTagSingleDetection) {
-
-                    AprilTagSingleDetection single =
-                            (AprilTagSingleDetection) detection;
-
-                    telemetry.addData("Type", "Single Tag");
-                    telemetry.addData("ID", single.id);
-
-                    if (single.metadata != null) {
-                        telemetry.addData("Name", single.metadata.name);
-                    }
-
-                } else if (detection instanceof AprilTagClusterDetection) {
-
-                    AprilTagClusterDetection cluster =
-                            (AprilTagClusterDetection) detection;
-
-                    telemetry.addData("Type", "Cluster");
-                    telemetry.addData("Cluster Name", cluster.metadata.name);
-                    telemetry.addData("Visible", "%d%%",
-                            cluster.percentClusterFound);
-
-                }
-
-                if (detection.ftcPose != null) {
-                    telemetry.addData("Range (in)", "%.1f",
-                            detection.ftcPose.range);
-                    telemetry.addData("Bearing", "%.1f",
-                            detection.ftcPose.bearing);
-                    telemetry.addData("Roll", "%.1f",
-                            detection.ftcPose.roll);
-
-//                    if (!sawapriltagthing) { // only use first one
-//                        apriltagrollhorribletesting = detection.ftcPose.bearing;
-//                        sawapriltagthing = true;
-//                        aprilTagSeenTimer.reset();
-//                    }
-
-                }
-
-                telemetry.addLine("------------------");
-            }
-
-        }
+        turret.updateAprilTag(aprilTag, visionPortal);
         perftime.print("loop", "apriltag");
 
 
 
         if (!yToggler.currentState) {
-            // turret
-//            double in_value = gamepad1.right_stick_y;
-
-            double in_value = gamepad1.right_trigger - gamepad1.left_trigger;
-
-            boolean r = gamepad1.right_trigger > 0.3;
-            boolean l = gamepad1.left_trigger > 0.3;
-
-            if (r && l) {
-                // reset
-                turretAngle = 0;
-                turretResetReleaseRequiredL = true;
-                turretResetReleaseRequiredR = true;
-            } else if (turretResetReleaseRequiredL || turretResetReleaseRequiredR) {
-                if (!r) {
-                    turretResetReleaseRequiredR = false;
-                }
-                if (!l) {
-                    turretResetReleaseRequiredL = false;
-                }
-            } else {
-                turretAngle += 0.4 * in_value;
-                double limit = webInterface.getParameter("turretAngleRange");
-                if (turretAngle > limit) {
-                    turretAngle = limit;
-                } else if (turretAngle < -limit) {
-                    turretAngle = -limit;
-                }
-            }
-
-//            double a = (double) (webInterface.getParameter("turretAngleRange") * in_value);
-            turret0.setPosition((turretAngle + 1) / 2);
-            turret1.setPosition((turretAngle + 1) / 2);
+            turret.manualControl(gamepad1);
         } else {
-            telemetry.addLine("apriltag aiming");
-            if (aprilTagSeenTimer.milliseconds() < 1000) {
-                apriltagRotationController.setTarget(0); // 300 pixels
-
-                double rotationSignal = apriltagRotationController.loop(apriltagrollhorribletesting);
-
-                turretAngle += rotationSignal;
-
-                double mx = webInterface.getParameter("turretAngleRange");
-                if (turretAngle > mx) {
-                    turretAngle = mx;
-                }
-                if (turretAngle < -mx) {
-                    turretAngle = -mx;
-                }
-            } else {
-                turretAngle = 0;
-            }
-            telemetry.addData("turretAngle tgt", turretAngle);
-            turret0.setPosition((turretAngle + 1) / 2);
-            turret1.setPosition((turretAngle + 1) / 2);
+            turret.aprilTagAiming();
         }
+
 
         barofnoworkyyet0.setPosition((gamepad2.right_stick_x + 1) / 2);
         barofnoworkyyet1.setPosition((-gamepad2.right_stick_x + 1) / 2);
@@ -581,9 +297,9 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 
 
 
-            webTelemetryStreamer.sendData("otos0_x", otos0Pos.x);
-            webTelemetryStreamer.sendData("otos0_y", otos0Pos.y);
-            webTelemetryStreamer.sendData("otos0_h", otos0Pos.h);
+            webTelemetryStreamer.sendData("otos0_x", localization.otos0Pos.x);
+            webTelemetryStreamer.sendData("otos0_y", localization.otos0Pos.y);
+            webTelemetryStreamer.sendData("otos0_h", localization.otos0Pos.h);
 
             // get voltage sensor (there are two one is on the expansion hub and this is not ideal as it does not specify which one to use)
             for (VoltageSensor sensor : hardwareMap.voltageSensor) {
@@ -599,27 +315,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         // TODO: make opmode just to test every motors' current draw individually under no load
 
         perftime.start("drive");
-        if (gamepad1.x) {
-            telemetry.addLine("otosTest");
-
-            // todo: use settable target
-            otosXController.setTarget(0);
-            otosYController.setTarget(0);
-            otosRotationController.setTarget(0);
-
-            double xSignal = otosXController.loop(otos0Pos.x);
-            double ySignal = otosYController.loop(otos0Pos.y);
-            double rotationSignal = otosRotationController.loop(otos0Pos.h);
-
-//            webTelemetryStreamer.sendData("xSignal", xSignal);
-//            webTelemetryStreamer.sendData("ySignal", ySignal);
-//            webTelemetryStreamer.sendData("rotationSignal", rotationSignal);
-
-            driveController.driveFieldRelative(ySignal, xSignal, -rotationSignal);
-        } else {
-            driveController.driveFieldRelative(-jsrc(gamepad1.left_stick_y), jsrc(gamepad1.left_stick_x), jsrc(gamepad1.right_stick_x));
-//            driveController.drive(jsrc(gamepad1.left_stick_y), -jsrc(gamepad1.left_stick_x), -jsrc(gamepad1.right_stick_x));
-        }
+        localizationDrive.drive(gamepad1);
         perftime.end("drive");
 
         perftime.print("loop", "drive");
@@ -629,9 +325,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         yToggler.update(gamepad1.y);
 
 
-        if (gamepad1.dpad_up) {
-            driveController.yawZero = otos0Pos.h;
-        }
+        localizationDrive.updateYawZero(gamepad1);
 
         aToggler.update(gamepad1.back);
 
@@ -671,49 +365,5 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
         mainLoopTimer.reset();
         telemetry.update();
         perftime.end("loop");
-    }
-
-    private void initAprilTag() {
-//        AprilTagLibrary.Builder myLibraryBuilder = new AprilTagLibrary.Builder();
-//        myLibraryBuilder.addTag(21, "21", 6.5, DistanceUnit.INCH);
-//        myLibraryBuilder.addTag(24, "24", 6.5, DistanceUnit.INCH);
-//        myLibraryBuilder.addTag(11, "11", 6.5, DistanceUnit.INCH);
-//        myLibraryBuilder.addTag(19, "21", 6.5, DistanceUnit.INCH);
-//        myLibraryBuilder.addTag(20, "24", 6.5, DistanceUnit.INCH);
-//
-//        AprilTagLibrary myCustomLibrary = myLibraryBuilder.build();
-//        aprilTag = new AprilTagProcessor.Builder().setTagLibrary(myCustomLibrary).build();
-
-        AprilTagProcessor aprilTag = new AprilTagProcessor.Builder()
-                .setTagLibrary(
-                        AprilTagGameDatabase.getBioBuzzTagLibrary()
-                )
-                .build();
-
-        this.aprilTag = aprilTag;
-
-
-        VisionPortal.Builder builder = new VisionPortal.Builder();
-        if (USE_WEBCAM) {
-            builder.setCamera(hardwareMap.get(WebcamName.class, "Webcam 1"));
-        } else {
-            builder.setCamera(BuiltinCameraDirection.BACK);
-        }
-
-        builder.addProcessor(aprilTag);
-        visionPortal = builder.build();
-    }
-
-
-    private double jsrc(double power) {
-//        double a = 3.7;
-//        double b = 0.43;
-//        double a = 3.33;
-//        double b = 0.35;
-
-        double a = 5.1;
-        double b = 0.25;
-
-        return (Math.signum(power)*Math.pow(Math.abs(power), a) + (power * b)) / (1 + b);
     }
 }
