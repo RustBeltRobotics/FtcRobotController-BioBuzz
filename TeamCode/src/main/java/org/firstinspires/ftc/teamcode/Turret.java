@@ -32,9 +32,11 @@ public class Turret {
     DcMotor shooterL;
     DcMotor shooterR;
 
-    public Turret(Servo turret0, Servo turret1, Telemetry telemetry, WebInterface webInterface) {
+    public Turret(Servo turret0, Servo turret1, DcMotor shooterL, DcMotor shooterR, Telemetry telemetry, WebInterface webInterface) {
         this.turret0 = turret0;
         this.turret1 = turret1;
+        this.shooterL = shooterL;
+        this.shooterR = shooterR;
         this.telemetry = telemetry;
         this.webInterface = webInterface;
 

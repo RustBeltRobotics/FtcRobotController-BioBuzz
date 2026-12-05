@@ -38,13 +38,15 @@ public class SVPUtiliserCeModeTeleop extends Robot {
 
         initHardware();
 
-        turret = new Turret(turret0, turret1, telemetry, webInterface);
-
         initWebConfigStuff();
+
+        turret = new Turret(turret0, turret1, shooterL, shooterR, telemetry, webInterface);
+
 
         waitForStart();
 
         localizationDrive = new LocalizationDrive(localization, telemetry, webInterface, imu, frontRightDrive, frontLeftDrive, backLeftDrive, backRightDrive);
+        driveController = localizationDrive.driveController;
 
 //        angles = imu.getRobotOrientation(AxesReference.INTRINSIC, AxesOrder.ZYX, AngleUnit.DEGREES);
 

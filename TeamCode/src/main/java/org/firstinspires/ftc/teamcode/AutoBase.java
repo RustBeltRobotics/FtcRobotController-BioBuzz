@@ -62,7 +62,7 @@ public class AutoBase extends Robot {
     private Turret turret;
     private LocalizationDrive localizationDrive;
 
-    public SVPDslAuto() {
+    public AutoBase() {
         commands.put("drive", a -> {
             driveX = num(a[0]); driveY = num(a[1]); driveH = num(a[2]); driving = true;
         });
@@ -77,8 +77,8 @@ public class AutoBase extends Robot {
         perftime = new PerfTimer();
         perftime.start("init");
         initHardware();
-        turret = new Turret(turret0, turret1, telemetry, webInterface);
         initWebConfigStuff();
+        turret = new Turret(turret0, turret1, shooterL, shooterR, telemetry, webInterface);
 
         List<Step> steps = parse(SCRIPT); // parse before start so script errors show up during init
         telemetry.addData("script", steps.size() + " steps OK");
