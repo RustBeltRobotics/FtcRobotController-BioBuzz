@@ -47,8 +47,8 @@ public abstract class Robot extends LinearOpMode {
     // Rev9AxisImu imu;
     IMU imu;
     SparkFunOTOS myOtos;
-    MotorSpeedTracker shooterL_spt;
-    MotorSpeedTracker shooterR_spt;
+//    MotorSpeedTracker shooterL_spt;
+//    MotorSpeedTracker shooterR_spt;
     private static final boolean USE_WEBCAM = true;
     AprilTagProcessor aprilTag;
     VisionPortal visionPortal;
@@ -96,8 +96,8 @@ public abstract class Robot extends LinearOpMode {
         hubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : hubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
 
-        shooterL_spt = new MotorSpeedTracker(shooterL, 28);
-        shooterR_spt = new MotorSpeedTracker(shooterR, 28);
+//        shooterL_spt = new MotorSpeedTracker(shooterL, 28);
+//        shooterR_spt = new MotorSpeedTracker(shooterR, 28);
 
         intake.setDirection(DcMotor.Direction.REVERSE);
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -204,8 +204,8 @@ public abstract class Robot extends LinearOpMode {
         webTelemetryStreamer.sendData("SPfeeder_speed", webInterface.getParameter("feeder_speed"));
 
         // from elapsed encoder count (motorspeedtracker)
-        webTelemetryStreamer.sendData("shooterL_speed_eec", shooterL_spt.rpm());
-        webTelemetryStreamer.sendData("shooterR_speed_eec", shooterR_spt.rpm());
+//        webTelemetryStreamer.sendData("shooterL_speed_eec", shooterL_spt.rpm());
+//        webTelemetryStreamer.sendData("shooterR_speed_eec", shooterR_spt.rpm());
 
         webTelemetryStreamer.sendData("speed_backleft", horrible_coefficient * ((DcMotorEx) backLeftDrive).getVelocity(AngleUnit.DEGREES) / 6.0);
         webTelemetryStreamer.sendData("speed_backright", horrible_coefficient * ((DcMotorEx) backRightDrive).getVelocity(AngleUnit.DEGREES) / 6.0);

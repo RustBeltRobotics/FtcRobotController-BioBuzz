@@ -103,8 +103,8 @@ public class SVPUtiliserCeModeTeleop extends Robot {
         }
 
         localization.update();
-        shooterL_spt.update();
-        shooterR_spt.update();
+//        shooterL_spt.update();
+//        shooterR_spt.update();
         localizationDrive.updateMeasuredYaw();
 
         perftime.print("loop", "a");
