@@ -162,9 +162,9 @@ public abstract class Robot extends LinearOpMode {
         webInterface.addParameter("Ki_otos", 0.00003, 1);
         webInterface.addParameter("Kd_otos", 0.019, 0.3);
 
-        webInterface.addParameter("Kp_otosh", 0.01, 1);
+        webInterface.addParameter("Kp_otosh", 0.007, 1);
         webInterface.addParameter("Ki_otosh", 0.00001, 1);
-        webInterface.addParameter("Kd_otosh", 0.009, 1);
+        webInterface.addParameter("Kd_otosh", 0.011, 1);
 
 
         webInterface.addParameter("Kp_aprilh", 0.002, 0.05);
