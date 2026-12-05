@@ -145,40 +145,45 @@ public class Turret {
         }
     }
 
+    public void setPosition(double value) {
+        turret0.setPosition((value + 1) / 2);
+        turret1.setPosition((value + 1) / 2);
+    }
+
     public void manualControl(Gamepad gamepad1) {
-            // turret
+        // turret
 //            double in_value = gamepad1.right_stick_y;
 
-            double in_value = gamepad1.right_trigger - gamepad1.left_trigger;
+        double in_value = gamepad1.right_trigger - gamepad1.left_trigger;
 
-            boolean r = gamepad1.right_trigger > 0.3;
-            boolean l = gamepad1.left_trigger > 0.3;
+        boolean r = gamepad1.right_trigger > 0.3;
+        boolean l = gamepad1.left_trigger > 0.3;
 
-            if (r && l) {
-                // reset
-                turretAngle = 0;
-                turretResetReleaseRequiredL = true;
-                turretResetReleaseRequiredR = true;
-            } else if (turretResetReleaseRequiredL || turretResetReleaseRequiredR) {
-                if (!r) {
-                    turretResetReleaseRequiredR = false;
-                }
-                if (!l) {
-                    turretResetReleaseRequiredL = false;
-                }
-            } else {
-                turretAngle += 0.4 * in_value;
-                double limit = webInterface.getParameter("turretAngleRange");
-                if (turretAngle > limit) {
-                    turretAngle = limit;
-                } else if (turretAngle < -limit) {
-                    turretAngle = -limit;
-                }
+        if (r && l) {
+            // reset
+            turretAngle = 0;
+            turretResetReleaseRequiredL = true;
+            turretResetReleaseRequiredR = true;
+        } else if (turretResetReleaseRequiredL || turretResetReleaseRequiredR) {
+            if (!r) {
+                turretResetReleaseRequiredR = false;
             }
+            if (!l) {
+                turretResetReleaseRequiredL = false;
+            }
+        } else {
+            turretAngle += 0.4 * in_value;
+            double limit = webInterface.getParameter("turretAngleRange");
+            if (turretAngle > limit) {
+                turretAngle = limit;
+            } else if (turretAngle < -limit) {
+                turretAngle = -limit;
+            }
+        }
 
 //            double a = (double) (webInterface.getParameter("turretAngleRange") * in_value);
-            turret0.setPosition((turretAngle + 1) / 2);
-            turret1.setPosition((turretAngle + 1) / 2);
+
+        setPosition(turretAngle);
     }
 
     public void aprilTagAiming() {
