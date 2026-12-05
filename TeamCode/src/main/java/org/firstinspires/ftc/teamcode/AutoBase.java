@@ -5,6 +5,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,18 +31,20 @@ import java.util.regex.Pattern;
 @Autonomous(name = "Auto Base", group = "Robot")
 public class AutoBase extends Robot {
 
-    private static final String SCRIPT = String.join("\n",
-            "2s drive(2in, 5in, 45deg)",
-            "2s intake(2700rpm)",
-            "intake(0)",
-            "2s drive(10in, 10in, 0deg)",
-            "0.5s autotarget(true)",
-            "4s shooter(2500rpm)",
-            "3s feed(2500rpm)",
-            "shooter(0)",
-            "feed(0)",
-            "autotarget(false)",
-            "2s drive(2in, 5in, 45deg)");
+    public String SCRIPT;
+
+//    private static final String SCRIPT = String.join("\n",
+//            "2s drive(2in, 5in, 45deg)",
+//            "2s intake(2700rpm)",
+//            "intake(0)",
+//            "2s drive(10in, 10in, 0deg)",
+//            "0.5s autotarget(true)",
+//            "4s shooter(2500rpm)",
+//            "3s feed(2500rpm)",
+//            "shooter(0)",
+//            "feed(0)",
+//            "autotarget(false)",
+//            "2s drive(2in, 5in, 45deg)");
 
     private static final int TICKS_PER_REV = 28; // same constant the teleop uses for the shooter
 
@@ -79,6 +83,26 @@ public class AutoBase extends Robot {
         initHardware();
         initWebConfigStuff();
         turret = new Turret(turret0, turret1, shooterL, shooterR, telemetry, webInterface);
+
+        // Source - https://stackoverflow.com/a/4716623
+        // Posted by Knubo, modified by community. See post 'Timeline' for change history
+        // Retrieved 2026-12-05, License - CC BY-SA 3.0
+
+
+        try(BufferedReader br = new BufferedReader(new FileReader("/mnt/sdcard/auto_script.txt"))) {
+            StringBuilder sb = new StringBuilder();
+            String line = br.readLine();
+
+            while (line != null) {
+                sb.append(line);
+                sb.append(System.lineSeparator());
+                line = br.readLine();
+            }
+            SCRIPT = sb.toString();
+        } catch (IOException e) {
+            System.out.println(e);
+        }
+
 
         List<Step> steps = parse(SCRIPT); // parse before start so script errors show up during init
         telemetry.addData("script", steps.size() + " steps OK");
