@@ -147,7 +147,7 @@ public abstract class Robot extends LinearOpMode {
 
         defaults_shooter.p = 62.5; // set default
         defaults_shooter.i = 3;
-        defaults_shooter.f = 24.6;
+        defaults_shooter.f = 10;
 
         webInterface.addParameter("Kp_shooter", defaults_shooter.p);
         webInterface.addParameter("Ki_shooter", defaults_shooter.i);
@@ -158,9 +158,9 @@ public abstract class Robot extends LinearOpMode {
         // ---
 
         // adjust these
-        webInterface.addParameter("Kp_otos", 0.047, 0.15);
+        webInterface.addParameter("Kp_otos", 0.037, 0.15);
         webInterface.addParameter("Ki_otos", 0.00003, 1);
-        webInterface.addParameter("Kd_otos", 0.067, 0.3);
+        webInterface.addParameter("Kd_otos", 0.019, 0.3);
 
         webInterface.addParameter("Kp_otosh", 0.01, 1);
         webInterface.addParameter("Ki_otosh", 0.00001, 1);
