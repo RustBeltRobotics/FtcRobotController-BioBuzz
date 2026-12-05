@@ -1,6 +1,9 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -26,6 +29,9 @@ public class Turret {
     boolean sawapriltagthing = false;
     ElapsedTime aprilTagSeenTimer;
 
+    DcMotor shooterL;
+    DcMotor shooterR;
+
     public Turret(Servo turret0, Servo turret1, Telemetry telemetry, WebInterface webInterface) {
         this.turret0 = turret0;
         this.turret1 = turret1;
@@ -44,6 +50,29 @@ public class Turret {
                 webInterface.getParameter("Kp_aprilh"),
                 webInterface.getParameter("Ki_aprilh"),
                 webInterface.getParameter("Kd_aprilh")
+        );
+
+        updateShooterCoefs();
+    }
+
+    void updateShooterCoefs() {
+        // todo: only update when changed
+        ((DcMotorEx) shooterL).setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(
+                        webInterface.getParameter("Kp_shooter"),
+                        webInterface.getParameter("Ki_shooter"),
+                        webInterface.getParameter("Kd_shooter"),
+                        webInterface.getParameter("Kf_shooter")
+                )
+        );
+
+        ((DcMotorEx) shooterR).setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(
+                        webInterface.getParameter("Kp_shooter"),
+                        webInterface.getParameter("Ki_shooter"),
+                        webInterface.getParameter("Kd_shooter"),
+                        webInterface.getParameter("Kf_shooter")
+                )
         );
     }
 

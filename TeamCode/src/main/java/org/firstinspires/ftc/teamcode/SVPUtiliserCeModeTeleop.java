@@ -103,11 +103,8 @@ public class SVPUtiliserCeModeTeleop extends Robot {
         }
 
         localization.update();
-
         shooterL_spt.update();
         shooterR_spt.update();
-
-
         localizationDrive.updateMeasuredYaw();
 
         perftime.print("loop", "a");
@@ -115,28 +112,6 @@ public class SVPUtiliserCeModeTeleop extends Robot {
         perftime.start("web_coefs0");
 
         localizationDrive.updateCoefs();
-
-        ((DcMotorEx) shooterL).setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(
-                        webInterface.getParameter("Kp_shooter"),
-                        webInterface.getParameter("Ki_shooter"),
-                        webInterface.getParameter("Kd_shooter"),
-                        webInterface.getParameter("Kf_shooter")
-                )
-        );
-        perftime.print("loop", "shooterL_PIDF");
-
-
-        ((DcMotorEx) shooterR).setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(
-                        webInterface.getParameter("Kp_shooter"),
-                        webInterface.getParameter("Ki_shooter"),
-                        webInterface.getParameter("Kd_shooter"),
-                        webInterface.getParameter("Kf_shooter")
-                )
-        );
-        perftime.print("loop", "shooterR_PIDF");
-
         turret.updateCoefs();
 
         perftime.end("web_coefs0");
