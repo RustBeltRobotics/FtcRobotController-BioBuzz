@@ -32,23 +32,30 @@ import com.qualcomm.hardware.rev.Rev9AxisImu;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import com.qualcomm.hardware.sparkfun.SparkFunOTOS;
 import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 //import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 //import org.firstinspires.ftc.robotcore.external.hardware.camera.Camera;
 //import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 //import org.firstinspires.ftc.robotcore.external.matrices.VectorF;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /*
@@ -78,6 +85,11 @@ public abstract class Robot extends LinearOpMode {
     Servo barofnoworkyyet0;
     Servo barofnoworkyyet1;
     List<LynxModule> hubs;
+
+    WebTelemetryStreamer webTelemetryStreamer;
+    WebInterface webInterface;
+
+    Localization localization;
 
     protected void initHardware() {
 //        Rev9AxisImu.Parameters parameters = new Rev9AxisImu.Parameters(new Rev9AxisImuOrientationOnRobot(Rev9AxisImuOrientationOnRobot.LogoFacingDirection.UP, Rev9AxisImuOrientationOnRobot.I2cPortFacingDirection.BACKWARD));
@@ -134,6 +146,114 @@ public abstract class Robot extends LinearOpMode {
                 RevHubOrientationOnRobot.LogoFacingDirection.RIGHT;
         RevHubOrientationOnRobot.UsbFacingDirection usbDirection =
                 RevHubOrientationOnRobot.UsbFacingDirection.FORWARD;
+
+
+        localization = new Localization(myOtos);
+    }
+
+    void initWebConfigStuff() {
+        webTelemetryStreamer = new WebTelemetryStreamer(8886);
+        webTelemetryStreamer.setChannels(new ArrayList<String>(Arrays.asList("shooterR_speed", "shooterR_current", "shooterL_speed", "shooterL_current", "intake_speed", "intake_current", "feeder_speed", "feeder_current", "SPshooter_speed", "SPfeeder_speed", "SPintake_speed", "battery_voltage", "otos0_x", "otos0_y", "otos0_h", "shooterL_speed_eec", "shooterR_speed_eec", "speed_backleft", "speed_backright", "speed_frontleft", "speed_frontright")));
+        Thread webTelemetryStreamerThread = new Thread(webTelemetryStreamer);
+        webTelemetryStreamerThread.start(); // start server
+
+        webInterface = new WebInterface(8885);
+        // webInterface.addParameter("shooter_power", 0.6);
+        // webInterface.addParameter("feeder_power", 0.6); //0.4
+
+        webInterface.addParameter("shooter_speed", 3181, 5000);
+        webInterface.addParameter("feeder_speed", 2500, 4000);
+        webInterface.addParameter("intake_speed", 2500, 5000);
+
+        webInterface.addParameter("Kp_drive", 0.01);
+        webInterface.addParameter("Ki_drive", 0.00);
+        webInterface.addParameter("Kd_drive", 0.00);
+
+
+
+        PIDFCoefficients defaults_shooter =((DcMotorEx) shooterL).getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
+
+        defaults_shooter.p = 62.5; // set default
+        defaults_shooter.i = 3;
+        defaults_shooter.f = 24.6;
+
+        webInterface.addParameter("Kp_shooter", defaults_shooter.p);
+        webInterface.addParameter("Ki_shooter", defaults_shooter.i);
+        webInterface.addParameter("Kd_shooter", defaults_shooter.d);
+        webInterface.addParameter("Kf_shooter", defaults_shooter.f);
+
+
+        // ---
+
+        // adjust these
+        webInterface.addParameter("Kp_otos", 0.047, 0.15);
+        webInterface.addParameter("Ki_otos", 0.00003, 1);
+        webInterface.addParameter("Kd_otos", 0.067, 0.3);
+
+        webInterface.addParameter("Kp_otosh", 0.01, 1);
+        webInterface.addParameter("Ki_otosh", 0.00001, 1);
+        webInterface.addParameter("Kd_otosh", 0.009, 1);
+
+
+        webInterface.addParameter("Kp_aprilh", 0.002, 0.05);
+        webInterface.addParameter("Ki_aprilh", 0.000002, 0.001);
+        webInterface.addParameter("Kd_aprilh", 0.004, 0.05);
+
+        //
+        webInterface.addParameter("turretAngleRange", 0.49, 1);
+//        webInterface.addParameter("turretAngleRange", 200, 2000, 0);
+
+
+//        webInterface.addParameter("dbsizec", 0.3);
+//        webInterface.addParameter("dbdepthc", 0.3);
+
+        Thread webInterfaceThread = new Thread(webInterface);
+        webInterfaceThread.start(); // start server
+
+    }
+
+    void generalWebTelemetry() {
+        double horrible_coefficient = 20;
+
+        webTelemetryStreamer.sendData("shooterL_current", ((DcMotorEx) shooterL).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
+        webTelemetryStreamer.sendData("shooterL_speed", horrible_coefficient * ((DcMotorEx) shooterL).getVelocity(AngleUnit.DEGREES) / 6.0);
+
+        webTelemetryStreamer.sendData("shooterR_current", ((DcMotorEx) shooterR).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
+        webTelemetryStreamer.sendData("shooterR_speed", horrible_coefficient * ((DcMotorEx) shooterR).getVelocity(AngleUnit.DEGREES) / 6.0);
+
+        webTelemetryStreamer.sendData("feeder_current", ((DcMotorEx) feeder).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
+        webTelemetryStreamer.sendData("feeder_speed", horrible_coefficient * ((DcMotorEx) feeder).getVelocity(AngleUnit.DEGREES) / 6.0);
+
+        webTelemetryStreamer.sendData("intake_current", ((DcMotorEx) intake).getCurrent(CurrentUnit.MILLIAMPS) / 1000);
+        webTelemetryStreamer.sendData("intake_speed", horrible_coefficient * ((DcMotorEx) intake).getVelocity(AngleUnit.DEGREES) / 6.0);
+
+        webTelemetryStreamer.sendData("SPintake_speed", webInterface.getParameter("intake_speed"));
+        webTelemetryStreamer.sendData("SPshooter_speed", webInterface.getParameter("shooter_speed"));
+        webTelemetryStreamer.sendData("SPfeeder_speed", webInterface.getParameter("feeder_speed"));
+
+        // from elapsed encoder count (motorspeedtracker)
+        webTelemetryStreamer.sendData("shooterL_speed_eec", shooterL_spt.rpm());
+        webTelemetryStreamer.sendData("shooterR_speed_eec", shooterR_spt.rpm());
+
+        webTelemetryStreamer.sendData("speed_backleft", horrible_coefficient * ((DcMotorEx) backLeftDrive).getVelocity(AngleUnit.DEGREES) / 6.0);
+        webTelemetryStreamer.sendData("speed_backright", horrible_coefficient * ((DcMotorEx) backRightDrive).getVelocity(AngleUnit.DEGREES) / 6.0);
+        webTelemetryStreamer.sendData("speed_frontleft", horrible_coefficient * ((DcMotorEx) frontLeftDrive).getVelocity(AngleUnit.DEGREES) / 6.0);
+        webTelemetryStreamer.sendData("speed_frontright", horrible_coefficient * ((DcMotorEx) frontRightDrive).getVelocity(AngleUnit.DEGREES) / 6.0);
+
+
+        webTelemetryStreamer.sendUpdateFrame();
+
+
+
+        webTelemetryStreamer.sendData("otos0_x", localization.otos0Pos.x);
+        webTelemetryStreamer.sendData("otos0_y", localization.otos0Pos.y);
+        webTelemetryStreamer.sendData("otos0_h", localization.otos0Pos.h);
+
+        // get voltage sensor (there are two one is on the expansion hub and this is not ideal as it does not specify which one to use)
+        for (VoltageSensor sensor : hardwareMap.voltageSensor) {
+            webTelemetryStreamer.sendData("battery_voltage", sensor.getVoltage());
+            break;
+        }
     }
 
     protected void initAprilTag() {
