@@ -200,7 +200,9 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
 
         PIDFCoefficients defaults_shooter =((DcMotorEx) shooterL).getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        defaults_shooter.p = 50; // set default
+        defaults_shooter.p = 62.5; // set default
+        defaults_shooter.i = 3;
+        defaults_shooter.f = 24.6;
 
         webInterface.addParameter("Kp_shooter", defaults_shooter.p);
         webInterface.addParameter("Ki_shooter", defaults_shooter.i);
@@ -410,6 +412,20 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
             telemetry.addData("# AprilTags Detected", currentDetections.size());
             telemetry.addData("FPS: ", visionPortal.getFps());
 
+            double closestRange = 9999;
+            for (AprilTagDetection detection : currentDetections) {
+                if (detection instanceof AprilTagClusterDetection) {
+                    if (detection.ftcPose != null) {
+                        if (detection.ftcPose.range < closestRange) {
+                            closestRange = detection.ftcPose.range;
+                            apriltagrollhorribletesting = detection.ftcPose.bearing;
+                            sawapriltagthing = true;
+                            aprilTagSeenTimer.reset();
+                        }
+                    }
+                }
+            }
+
             for (AprilTagDetection detection : currentDetections) {
 
                 if (detection instanceof AprilTagSingleDetection) {
@@ -444,11 +460,11 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
                     telemetry.addData("Roll", "%.1f",
                             detection.ftcPose.roll);
 
-                    if (!sawapriltagthing) { // only use first one
-                        apriltagrollhorribletesting = detection.ftcPose.bearing;
-                        sawapriltagthing = true;
-                        aprilTagSeenTimer.reset();
-                    }
+//                    if (!sawapriltagthing) { // only use first one
+//                        apriltagrollhorribletesting = detection.ftcPose.bearing;
+//                        sawapriltagthing = true;
+//                        aprilTagSeenTimer.reset();
+//                    }
 
                 }
 
@@ -496,7 +512,7 @@ public class SVPUtiliserCeModeTeleop extends LinearOpMode {
             turret1.setPosition((turretAngle + 1) / 2);
         } else {
             telemetry.addLine("apriltag aiming");
-            if (aprilTagSeenTimer.milliseconds() < 2000) {
+            if (aprilTagSeenTimer.milliseconds() < 1000) {
                 apriltagRotationController.setTarget(0); // 300 pixels
 
                 double rotationSignal = apriltagRotationController.loop(apriltagrollhorribletesting);
