@@ -64,45 +64,17 @@ public class LocalizationDrive {
         );
     }
 
-    public void drive(Gamepad gamepad1) {
-        if (gamepad1.x) {
-            telemetry.addLine("otosTest");
+    public void drive(double x, double y, double h) {
+        telemetry.addLine("otosTest");
 
-            // todo: use settable target
-            otosXController.setTarget(0);
-            otosYController.setTarget(0);
-            otosRotationController.setTarget(0);
+        otosXController.setTarget(x);
+        otosYController.setTarget(y);
+        otosRotationController.setTarget(h);
 
-            double xSignal = otosXController.loop(localization.otos0Pos.x);
-            double ySignal = otosYController.loop(localization.otos0Pos.y);
-            double rotationSignal = otosRotationController.loop(localization.otos0Pos.h);
+        double xSignal = otosXController.loop(localization.otos0Pos.x);
+        double ySignal = otosYController.loop(localization.otos0Pos.y);
+        double rotationSignal = otosRotationController.loop(localization.otos0Pos.h);
 
-//            webTelemetryStreamer.sendData("xSignal", xSignal);
-//            webTelemetryStreamer.sendData("ySignal", ySignal);
-//            webTelemetryStreamer.sendData("rotationSignal", rotationSignal);
-
-            driveController.driveFieldRelative(ySignal, xSignal, -rotationSignal);
-        } else {
-            driveController.driveFieldRelative(-jsrc(gamepad1.left_stick_y), jsrc(gamepad1.left_stick_x), jsrc(gamepad1.right_stick_x));
-//            driveController.drive(jsrc(gamepad1.left_stick_y), -jsrc(gamepad1.left_stick_x), -jsrc(gamepad1.right_stick_x));
-        }
-    }
-
-    public void updateYawZero(Gamepad gamepad1) {
-        if (gamepad1.dpad_up) {
-            driveController.yawZero = localization.otos0Pos.h;
-        }
-    }
-
-    private double jsrc(double power) {
-//        double a = 3.7;
-//        double b = 0.43;
-//        double a = 3.33;
-//        double b = 0.35;
-
-        double a = 5.1;
-        double b = 0.25;
-
-        return (Math.signum(power)*Math.pow(Math.abs(power), a) + (power * b)) / (1 + b);
+        driveController.driveFieldRelative(ySignal, xSignal, -rotationSignal);
     }
 }

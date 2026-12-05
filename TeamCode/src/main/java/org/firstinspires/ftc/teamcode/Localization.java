@@ -29,14 +29,7 @@ public class Localization {
         otos0Pos = myOtos.getPosition();
     }
 
-    public void update(Gamepad gamepad1) {
-//        boolean doingOtosTest = gamepad1.back;
-
-        // dpad down to reset otos
-        if (gamepad1.dpad_down) {
-            myOtos.resetTracking();
-        }
-
+    public void update() {
         otos0Pos = myOtos.getPosition();
     }
 }

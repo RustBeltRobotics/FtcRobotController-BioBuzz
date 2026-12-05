@@ -27,6 +27,8 @@ public class SVPUtiliserCeModeTeleop extends Robot {
     PerfTimer perftime;
     Turret turret;
     LocalizationDrive localizationDrive;
+    DriveController driveController;
+
 
     @Override
     public void runOpMode() {
@@ -94,7 +96,13 @@ public class SVPUtiliserCeModeTeleop extends Robot {
         telemetry.addLine("The left joystick sets the robot direction");
         telemetry.addLine("Moving the right joystick left and right turns the robot");
 
-        localization.update(gamepad1);
+
+        // dpad down to reset otos
+        if (gamepad1.dpad_down) {
+            myOtos.resetTracking();
+        }
+
+        localization.update();
 
         shooterL_spt.update();
         shooterR_spt.update();
@@ -169,7 +177,17 @@ public class SVPUtiliserCeModeTeleop extends Robot {
         // TODO: make opmode just to test every motors' current draw individually under no load
 
         perftime.start("drive");
-        localizationDrive.drive(gamepad1);
+        if (gamepad1.x) {
+            telemetry.addLine("otosTest");
+            localizationDrive.drive(0, 0, 0);
+        } else {
+            driveController.driveFieldRelative(-jsrc(gamepad1.left_stick_y), jsrc(gamepad1.left_stick_x), jsrc(gamepad1.right_stick_x));
+
+            // non field relative:
+            // driveController.drive(jsrc(gamepad1.left_stick_y), -jsrc(gamepad1.left_stick_x), -jsrc(gamepad1.right_stick_x));
+        }
+
+
         perftime.end("drive");
 
         perftime.print("loop", "drive");
@@ -178,8 +196,9 @@ public class SVPUtiliserCeModeTeleop extends Robot {
 
         yToggler.update(gamepad1.y);
 
-
-        localizationDrive.updateYawZero(gamepad1);
+        if (gamepad1.dpad_up) {
+            driveController.yawZero = localization.otos0Pos.h;
+        }
 
         aToggler.update(gamepad1.back);
 
@@ -219,5 +238,17 @@ public class SVPUtiliserCeModeTeleop extends Robot {
         mainLoopTimer.reset();
         telemetry.update();
         perftime.end("loop");
+    }
+
+    private double jsrc(double power) {
+//        double a = 3.7;
+//        double b = 0.43;
+//        double a = 3.33;
+//        double b = 0.35;
+
+        double a = 5.1;
+        double b = 0.25;
+
+        return (Math.signum(power)*Math.pow(Math.abs(power), a) + (power * b)) / (1 + b);
     }
 }
