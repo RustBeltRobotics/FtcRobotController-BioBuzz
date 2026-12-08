@@ -74,6 +74,9 @@ public class AutoBase extends Robot {
         commands.put("feed",       a -> feedVel    = -velocity(a, "feeder_speed", false)); // feeder is negated in teleop
         commands.put("shooter",    a -> shooterVel =  velocity(a, "shooter_speed", true));  // web param is rpm
         commands.put("autotarget", a -> autoTarget = Boolean.parseBoolean(a[0].trim()));
+        commands.put("cfg", a -> {
+            webInterface.setParameter(a[0], num(a[1]));
+        });
     }
 
     @Override
