@@ -12,6 +12,9 @@ public class Localization {
     SparkFunOTOS.Pose2D otos0Pos;
     SparkFunOTOS myOtos;
 
+    public double unwrappedRotation = 0.0;
+    double prevAngle = 0.0;
+
     public Localization(SparkFunOTOS myOtos) {
         this.myOtos = myOtos;
 
@@ -26,10 +29,15 @@ public class Localization {
     }
 
     public void updatePosition() {
-        otos0Pos = myOtos.getPosition();
-    }
+        this.otos0Pos = myOtos.getPosition();
 
-    public void update() {
-        otos0Pos = myOtos.getPosition();
+        double diff = otos0Pos.h - prevAngle;
+
+        // Wrap diff into [-180, 180]
+        while (diff > 180.0f)  diff -= 360.0f;
+        while (diff < -180.0f) diff += 360.0f;
+
+        this.unwrappedRotation += diff;
+        this.prevAngle = otos0Pos.h;
     }
 }

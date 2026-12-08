@@ -219,7 +219,7 @@ public abstract class Robot extends LinearOpMode {
 
         webTelemetryStreamer.sendData("otos0_x", localization.otos0Pos.x);
         webTelemetryStreamer.sendData("otos0_y", localization.otos0Pos.y);
-        webTelemetryStreamer.sendData("otos0_h", localization.otos0Pos.h);
+        webTelemetryStreamer.sendData("otos0_h", localization.unwrappedRotation);
 
         // get voltage sensor (there are two one is on the expansion hub and this is not ideal as it does not specify which one to use)
         for (VoltageSensor sensor : hardwareMap.voltageSensor) {

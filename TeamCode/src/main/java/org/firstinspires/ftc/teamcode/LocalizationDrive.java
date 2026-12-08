@@ -73,7 +73,7 @@ public class LocalizationDrive {
 
         double xSignal = otosXController.loop(localization.otos0Pos.x);
         double ySignal = otosYController.loop(localization.otos0Pos.y);
-        double rotationSignal = otosRotationController.loop(localization.otos0Pos.h);
+        double rotationSignal = otosRotationController.loop(localization.unwrappedRotation);
 
         driveController.driveFieldRelative(ySignal, xSignal, -rotationSignal);
     }

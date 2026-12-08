@@ -104,7 +104,7 @@ public class SVPUtiliserCeModeTeleop extends Robot {
             myOtos.resetTracking();
         }
 
-        localization.update();
+        localization.updatePosition();
 //        shooterL_spt.update();
 //        shooterR_spt.update();
         localizationDrive.updateMeasuredYaw();

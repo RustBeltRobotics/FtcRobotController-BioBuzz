@@ -148,7 +148,7 @@ public class AutoBase extends Robot {
         for (LynxModule hub : hubs) hub.clearBulkCache();
         perftime.start("loop");
 
-        localization.update();
+        localization.updatePosition();
         localizationDrive.updateMeasuredYaw();
         localizationDrive.updateCoefs();
         turret.updateCoefs();
