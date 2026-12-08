@@ -91,19 +91,31 @@ public class AutoBase extends Robot {
         // Posted by Knubo, modified by community. See post 'Timeline' for change history
         // Retrieved 2026-12-05, License - CC BY-SA 3.0
 
+        int triesl = 4;
+        boolean exited = false;
+        while (triesl > 0) {
+            triesl--;
+            try (BufferedReader br = new BufferedReader(new FileReader("/mnt/sdcard/auto_script.txt"))) {
+                StringBuilder sb = new StringBuilder();
+                String line = br.readLine();
 
-        try(BufferedReader br = new BufferedReader(new FileReader("/mnt/sdcard/auto_script.txt"))) {
-            StringBuilder sb = new StringBuilder();
-            String line = br.readLine();
-
-            while (line != null) {
-                sb.append(line);
-                sb.append(System.lineSeparator());
-                line = br.readLine();
+                while (line != null) {
+                    sb.append(line);
+                    sb.append(System.lineSeparator());
+                    line = br.readLine();
+                }
+                SCRIPT = sb.toString();
+                if (SCRIPT.length() > 0) {
+                    exited = true;
+                    break;
+                }
+            } catch (IOException e) {
+                System.out.println(e);
             }
-            SCRIPT = sb.toString();
-        } catch (IOException e) {
-            System.out.println(e);
+        }
+
+        if (!exited) {
+            System.out.println("still len 0");
         }
 
 
