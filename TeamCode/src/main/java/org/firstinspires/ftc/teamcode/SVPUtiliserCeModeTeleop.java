@@ -1,20 +1,11 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-import com.qualcomm.robotcore.hardware.VoltageSensor;
-
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import com.qualcomm.hardware.lynx.LynxModule;
-
-import java.util.ArrayList;
-import java.util.Arrays;
 
 import java.io.IOException;
 
@@ -29,7 +20,6 @@ public class SVPUtiliserCeModeTeleop extends Robot {
     LocalizationDrive localizationDrive;
     DriveController driveController;
 
-
     @Override
     public void runOpMode() {
         perftime = new PerfTimer();
@@ -42,6 +32,7 @@ public class SVPUtiliserCeModeTeleop extends Robot {
 
         turret = new Turret(turret0, turret1, shooterL, shooterR, telemetry, webInterface);
 
+        resetMechanisms();
 
         waitForStart();
 
@@ -134,8 +125,14 @@ public class SVPUtiliserCeModeTeleop extends Robot {
         }
 
 
-        barofnoworkyyet0.setPosition((gamepad2.right_stick_x + 1) / 2);
-        barofnoworkyyet1.setPosition((-gamepad2.right_stick_x + 1) / 2);
+//        barofnoworkyyet0.setPosition((gamepad1.right_stick_y + 1) / 2);
+//        barofnoworkyyet1.setPosition((-gamepad1.right_stick_y + 1) / 2)
+//
+
+        barpos = barpos + (boolToDoubleBecauseItWontCast(gamepad1.dpad_left) - boolToDoubleBecauseItWontCast(gamepad1.dpad_right)) * 0.03;
+        telemetry.addData("bar pos", barpos);
+
+        updateBar();
 
         perftime.print("loop", "turret");
 

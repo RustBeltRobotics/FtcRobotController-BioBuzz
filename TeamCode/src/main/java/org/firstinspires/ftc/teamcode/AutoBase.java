@@ -93,7 +93,7 @@ public class AutoBase extends Robot {
         commands.put("resetbool", a -> {
             boolflagregister = false;
         });
-fo
+
         commands.put("sawApriltag", a -> {
             boolflagregister |= turret.sawapriltagthing;
         });
@@ -108,6 +108,7 @@ fo
         commands.put("cfg", a -> {
             webInterface.setParameter(a[0], num(a[1]));
         });
+        commands.put("bar", a -> barpos = num(a[0]));
     }
 
     @Override
@@ -154,6 +155,8 @@ fo
         telemetry.addData("script", prog.steps.size() + " steps OK");
         telemetry.update();
 
+        resetMechanisms();
+
         waitForStart();
         localizationDrive = new LocalizationDrive(localization, telemetry, webInterface, imu, frontRightDrive, frontLeftDrive, backLeftDrive, backRightDrive);
         localization.updatePosition();
@@ -191,6 +194,7 @@ fo
         telemetry.addData("connection", imu.getConnectionInfo());
         turret.updateAprilTag(aprilTag, visionPortal);
         if (autoTarget) turret.aprilTagAiming();
+        this.updateBar();
 
         if (driving) localizationDrive.drive(driveX, driveY, driveH);
 
