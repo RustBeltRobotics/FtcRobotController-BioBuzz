@@ -55,6 +55,16 @@ public class AutoBase extends Robot {
         Step(double waitSec, String name, String[] args) { this.waitSec = waitSec; this.name = name; this.args = args; }
     }
 
+    private static class Program {
+        List<Step> steps;
+        HashMap<String, Integer> tags;
+
+        Program() {
+            this.tags = new HashMap<>();
+            this.steps = new ArrayList<>();
+        }
+    }
+
     // Persistent state, applied every loop in tick()
     private boolean driving, autoTarget;
     private double driveX, driveY, driveH;
@@ -66,7 +76,28 @@ public class AutoBase extends Robot {
     private Turret turret;
     private LocalizationDrive localizationDrive;
 
+    boolean boolflagregister;
+    int stepIndex;
+
+    Program prog;
+
     public AutoBase() {
+        commands.put("jumpif", a -> {
+            String targetTag = a[0];
+            int index = prog.tags.get(targetTag);
+            if (boolflagregister == true) {
+                this.stepIndex = index;
+            }
+        });
+
+        commands.put("resetbool", a -> {
+            boolflagregister = false;
+        });
+fo
+        commands.put("sawApriltag", a -> {
+            boolflagregister |= turret.sawapriltagthing;
+        });
+
         commands.put("drive", a -> {
             driveX = num(a[0]); driveY = num(a[1]); driveH = num(a[2]); driving = true;
         });
@@ -119,8 +150,8 @@ public class AutoBase extends Robot {
         }
 
 
-        List<Step> steps = parse(SCRIPT); // parse before start so script errors show up during init
-        telemetry.addData("script", steps.size() + " steps OK");
+        this.prog = parse(SCRIPT); // parse before start so script errors show up during init
+        telemetry.addData("script", prog.steps.size() + " steps OK");
         telemetry.update();
 
         waitForStart();
@@ -131,12 +162,17 @@ public class AutoBase extends Robot {
         turret.initAprilTagSeenTimer();
         perftime.end("init");
 
-        for (Step s : steps) {
+        this.boolflagregister = false;
+        this.stepIndex = 0;
+        while (stepIndex < prog.steps.size()) {
+            Step s = prog.steps.get(stepIndex);
             if (!opModeIsActive()) break;
             commands.get(s.name).accept(s.args);
             ElapsedTime t = new ElapsedTime();
             do { tick(); } while (opModeIsActive() && t.seconds() < s.waitSec);
+            stepIndex++;
         }
+
         while (opModeIsActive()) tick(); // script done: keep holding state until auto ends
 
         webInterface.stop();
@@ -174,20 +210,31 @@ public class AutoBase extends Robot {
 
     // ---- DSL parsing ----
 
-    private List<Step> parse(String script) {
-        List<Step> steps = new ArrayList<>();
+    private Program parse(String script) {
+        Program bla = new Program();
+
+        int i = 0;
         for (String raw : script.split("\n")) {
             String line = raw.replaceAll("//.*", "").trim();
             if (line.isEmpty()) continue;
-            Matcher m = LINE.matcher(line);
-            if (!m.matches()) throw new IllegalArgumentException("Bad syntax: " + line);
-            String name = m.group(2);
-            if (!commands.containsKey(name)) throw new IllegalArgumentException("Unknown command: " + line);
-            String argStr = m.group(3).trim();
-            String[] args = argStr.isEmpty() ? new String[0] : argStr.split("\\s*,\\s*");
-            steps.add(new Step(m.group(1) == null ? 0 : Double.parseDouble(m.group(1)), name, args));
+
+            if (line.charAt(0) == '#') {
+                // tag or whatever
+                String name = line.substring(1);
+                bla.tags.put(name, i);
+            } else {
+                Matcher m = LINE.matcher(line);
+                if (!m.matches()) throw new IllegalArgumentException("Bad syntax: " + line);
+                String name = m.group(2);
+                if (!commands.containsKey(name))
+                    throw new IllegalArgumentException("Unknown command: " + line);
+                String argStr = m.group(3).trim();
+                String[] args = argStr.isEmpty() ? new String[0] : argStr.split("\\s*,\\s*");
+                bla.steps.add(new Step(m.group(1) == null ? 0 : Double.parseDouble(m.group(1)), name, args));
+                i++;
+            }
         }
-        return steps;
+        return bla;
     }
 
     /** "2700rpm" / "45deg" / "2in" / "0" -> number. Units are documentation only; the command decides the meaning. */
