@@ -150,6 +150,8 @@ public class Turret {
     public void setPosition(double value) {
         turret0.setPosition((value + 1) / 2);
         turret1.setPosition((value + 1) / 2);
+
+        telemetry.addData("turret pos:", value);
     }
 
     public void manualControl(Gamepad gamepad1) {

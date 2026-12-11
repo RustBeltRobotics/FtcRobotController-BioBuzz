@@ -90,6 +90,12 @@ public class AutoBase extends Robot {
             }
         });
 
+        commands.put("jump", a -> {
+            String targetTag = a[0];
+            int index = prog.tags.get(targetTag);
+            this.stepIndex = index;
+        });
+
         commands.put("resetbool", a -> {
             boolflagregister = false;
         });
@@ -109,6 +115,7 @@ public class AutoBase extends Robot {
             webInterface.setParameter(a[0], num(a[1]));
         });
         commands.put("bar", a -> barpos = num(a[0]));
+        commands.put("drivespeed", a -> localizationDrive.speedLimit = num(a[0]));
     }
 
     @Override

@@ -15,10 +15,13 @@ public class LocalizationDrive {
     PIDController otosYController;
     PIDController otosRotationController;
 
+    double speedLimit; // in inches per tick (ew fix this)
+
     public LocalizationDrive(Localization localization, Telemetry telemetry, WebInterface webInterface, IMU imu, DcMotor frontRightDrive, DcMotor frontLeftDrive, DcMotor backLeftDrive, DcMotor backRightDrive) {
         this.localization = localization;
         this.telemetry = telemetry;
         this.webInterface = webInterface;
+        this.speedLimit = 9999;
 
         // do not adjust these
         otosXController = new PIDController(0.0, 0.0, 0.0);
@@ -75,6 +78,19 @@ public class LocalizationDrive {
         double ySignal = otosYController.loop(localization.otos0Pos.y);
         double rotationSignal = otosRotationController.loop(localization.unwrappedRotation);
 
-        driveController.driveFieldRelative(ySignal, xSignal, -rotationSignal);
+        // probably should handle in driveFieldRelative instead but whatever
+        double xyMag = Math.sqrt(xSignal * xSignal + ySignal * ySignal);
+        double xyMag2 = xyMag;
+
+        // todo: change to inches per second
+        if (xyMag2 > speedLimit) {
+            xyMag2 = speedLimit;
+        }
+
+        double xSig2 = (xSignal/xyMag) * xyMag2;
+        double ySig2 = (ySignal/xyMag) * xyMag2;
+
+
+        driveController.driveFieldRelative(ySig2, xSig2, -rotationSignal);
     }
 }
