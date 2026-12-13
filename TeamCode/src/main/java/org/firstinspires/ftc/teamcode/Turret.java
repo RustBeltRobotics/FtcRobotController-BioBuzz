@@ -93,13 +93,19 @@ public class Turret {
                 if (detection instanceof AprilTagClusterDetection) {
                     String name = ((AprilTagClusterDetection) detection).metadata.name;
 
+                    telemetry.addData("turret: fieldside", FIELDSIDE);
+
                     // fix
                     if (this.FIELDSIDE.equals("RED")) {
+                        telemetry.addLine("eq RED");
                         if (!(name.equals("RED SCORING") || name.equals("RED AUDIENCE"))) {
+                            telemetry.addLine("continue r");
                             continue;
                         }
                     } else if (this.FIELDSIDE.equals("BLUE")) {
+                        telemetry.addLine("eq BLUE");
                         if (!(name.equals("BLUE SCORING") || name.equals("BLUE AUDIENCE"))) {
+                            telemetry.addLine("continue b");
                             continue;
                         }
                     }

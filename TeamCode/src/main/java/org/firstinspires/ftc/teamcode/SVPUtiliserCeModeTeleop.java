@@ -28,6 +28,7 @@ public abstract class SVPUtiliserCeModeTeleop extends Robot {
         perftime.start("init");
 
         telemetry.addData("field side:", FIELDSIDE);
+        telemetry.update();
 
         initHardware();
 
