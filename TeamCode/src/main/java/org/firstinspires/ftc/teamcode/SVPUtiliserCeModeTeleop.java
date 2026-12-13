@@ -155,10 +155,13 @@ public class SVPUtiliserCeModeTeleop extends Robot {
             telemetry.addLine("otosTest");
             localizationDrive.drive(0, 0, 0);
         } else {
-            driveController.driveFieldRelative(-jsrc(gamepad1.left_stick_y), jsrc(gamepad1.left_stick_x), jsrc(gamepad1.right_stick_x));
 
-            // non field relative:
-            // driveController.drive(jsrc(gamepad1.left_stick_y), -jsrc(gamepad1.left_stick_x), -jsrc(gamepad1.right_stick_x));
+            if (!gamepad1.right_bumper) {
+                driveController.driveFieldRelative(-jsrc(gamepad1.left_stick_y), jsrc(gamepad1.left_stick_x), jsrc(gamepad1.right_stick_x));
+            } else {
+                // non field relative:
+                driveController.drive(-jsrc(gamepad1.left_stick_y), jsrc(gamepad1.left_stick_x), jsrc(gamepad1.right_stick_x));
+            }
         }
 
 
