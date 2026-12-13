@@ -4,32 +4,11 @@
 cfg(Kp_otos, 0.015)
 cfg(Kd_otos, 0.028)
 bar(0.73)
-// shoot preloaded
-2s shooter(3181rpm)
-intake(2800rpm)
-0.5s feed(2700rpm)
-0.5s feed(0rpm)
-0.5s feed(2700rpm)
-0.5s feed(0rpm)
-0.5s feed(2700rpm)
-0.5s feed(0rpm)
-0.5s feed(2700rpm)
-0.5s feed(0rpm)
-0.5s feed(2700rpm)
-0.5s feed(0rpm)
-0.5s feed(2700rpm)
-0.5s feed(0rpm)
-shooter(0rpm)
-feed(0rpm)
-intake(0rpm)
-resetbool()
-// sets the bool flag thing (todo use name-able variable things)
 
 // second part
-// go to other side
-0.5s drive(0in, 15in, 0deg)
-0.3s drive(0in, 15in, -90deg)
-0.8s drive(-45in, 15in, -180deg)
-1s drive(-45in, 110in, -180deg)
-0.5s drive(-62in, 110in, -180deg)
+drivespeed(0.8)
 
+// park
+0.5s drive(0in, 15in, 0deg)
+0.8s drive(-34in, 15in, 0deg)
+1s drive(-34in, 78in, 0deg)
