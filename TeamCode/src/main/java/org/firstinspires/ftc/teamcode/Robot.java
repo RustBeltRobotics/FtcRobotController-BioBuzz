@@ -68,12 +68,9 @@ public abstract class Robot extends LinearOpMode {
     double barpos = 0.73;
 
 
-    String ROBOT = "A"; // A TEAM
-//    String ROBOT = "B"; // B TEAM
+//    String ROBOT = "A"; // A TEAM
+    String ROBOT = "B"; // B TEAM
 
-
-
-//    double BAR_OFFSET = -0.12; // A TEAM
 
     double BAR_OFFSET = 0.00; // B TEAM
 
@@ -96,8 +93,8 @@ public abstract class Robot extends LinearOpMode {
             this.BAR_OFFSET = -0.12; // A TEAM
         } else if (ROBOT.equals("B")) {
             System.out.println("[team] B team");
-            this.BAR_OFFSET = 0.00; // B TEAM
-            myOtos.setLinearScalar(0.87);
+            this.BAR_OFFSET = -0.15; // B TEAM
+//            myOtos.setLinearScalar(1.05);
         }
 
 
