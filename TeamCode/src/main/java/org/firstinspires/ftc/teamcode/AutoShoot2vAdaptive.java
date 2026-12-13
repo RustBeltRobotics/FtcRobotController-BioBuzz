@@ -14,6 +14,6 @@ public class AutoShoot2vAdaptive extends AutoBase {
         telemetry.addData("script loaded:", this.SCRIPT.length() + " chars");
         telemetry.update();
 
-        super.runOpMode();
+        runopmode2();
     }
 }

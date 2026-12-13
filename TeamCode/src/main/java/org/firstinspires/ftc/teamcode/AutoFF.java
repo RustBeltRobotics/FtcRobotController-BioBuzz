@@ -14,6 +14,6 @@ public class AutoFF extends AutoBase {
         telemetry.addData("script loaded:", this.SCRIPT.length() + " chars");
         telemetry.update();
 
-        super.runOpMode();
+        runopmode2();
     }
 }

@@ -65,7 +65,9 @@ public abstract class Robot extends LinearOpMode {
 
     double barpos = 0.73;
 
-    double BAR_OFFSET = 0.0;
+    double BAR_OFFSET = -0.12; // A TEAM
+
+//    double BAR_OFFSET = 0.00; // B TEAM
 
     protected void initHardware() {
 //        Rev9AxisImu.Parameters parameters = new Rev9AxisImu.Parameters(new Rev9AxisImuOrientationOnRobot(Rev9AxisImuOrientationOnRobot.LogoFacingDirection.UP, Rev9AxisImuOrientationOnRobot.I2cPortFacingDirection.BACKWARD));

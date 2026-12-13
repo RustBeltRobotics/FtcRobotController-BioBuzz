@@ -88,6 +88,12 @@ public class Turret {
             double closestRange = 9999;
             for (AprilTagDetection detection : currentDetections) {
                 if (detection instanceof AprilTagClusterDetection) {
+//                    String name = ((AprilTagClusterDetection) detection).metadata.name;
+
+//                    if (name.equals("RED SCORING") || name.equals("RED AUDIENCE")) {
+//
+//                    }
+
                     if (detection.ftcPose != null) {
                         if (detection.ftcPose.range < closestRange) {
                             closestRange = detection.ftcPose.range;

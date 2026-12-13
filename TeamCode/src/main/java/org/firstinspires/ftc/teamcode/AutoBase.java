@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
  * Commands:  drive(x in, y in, heading deg) | intake([rpm]) | feed([rpm]) | shooter([rpm]) | autotarget(bool)
  * Omitted rpm falls back to the web interface parameter (intake_speed / feeder_speed / shooter_speed).
  */
-public class AutoBase extends Robot {
+public abstract class AutoBase extends Robot {
 
     public String SCRIPT;
 
@@ -118,8 +118,7 @@ public class AutoBase extends Robot {
     }
 
 
-    @Override
-    public void runOpMode() {
+    public void runopmode2() {
         perftime = new PerfTimer();
         perftime.start("init");
         initHardware();
