@@ -38,41 +38,15 @@ bar(0.73)
 drivespeed(9999)
 
 // go to audience side
-1s drive(0in, 13in, 90deg)
-1.2s drive(0in, 0in, 0deg)
+0.8s drive(0in, 15in, 90deg)
 
-2s sawApriltag()
-jumpif(shoot) // if saw apriltag (todo check for correct apriltag) on audience side, shoot again, otherwise drive to the other side
+// second part2
+drivespeed(0.8)
 
-#otherside
-// go to other side
+// park
 0.5s drive(0in, 15in, 0deg)
-0.3s drive(0in, 15in, -90deg)
-0.8s drive(-45in, 15in, -180deg)
-1s drive(-45in, 130in, -180deg)
-1s drive(0in, 130in, -180deg)
-
-#shoot
-
-// shoot
-0s intake(2800rpm)
-0.5s autotarget(true)
-2s shooter(3181rpm)
-0.5s feed(2700rpm)
-0.5s feed(0rpm)
-0.5s feed(2700rpm)
-0.5s feed(0rpm)
-0.5s feed(2700rpm)
-0.5s feed(0rpm)
-0.5s feed(2700rpm)
-0.5s feed(0rpm)
-0.5s feed(2700rpm)
-0.5s feed(0rpm)
-0.5s feed(2700rpm)
-0.5s feed(0rpm)
-shooter(0rpm)
-feed(0rpm)
-intake(0rpm)
+0.8s drive(-34in, 15in, 0deg)
+1s drive(-34in, 78in, 0deg)
 
 
 
