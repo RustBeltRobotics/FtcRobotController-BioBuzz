@@ -1,0 +1,78 @@
+// shoot two volleys, second one is sent to opposite side if it did not flip after first volley
+// sideways thing pickup with bar
+// cfg(Kp_otos, 0.025)
+cfg(Kp_otos, 0.015)
+cfg(Kd_otos, 0.028)
+bar(0.73)
+// shoot preloaded
+2s shooter(3181rpm)
+intake(2800rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+shooter(0rpm)
+feed(0rpm)
+intake(0rpm)
+resetbool()
+// sets the bool flag thing (todo use name-able variable things)
+
+// second part
+drivespeed(12)
+1s drive(0in, 13in, -90deg)
+bar(0.53)
+intake(2800rpm)
+1s drive(0in, 0in, -90deg)
+1s drive(61in, 0in, -90deg)
+2s intake(2800rpm)
+intake(0rpm)
+bar(0.73)
+drivespeed(9999)
+
+// go to audience side
+1s drive(0in, 13in, -90deg)
+1.2s drive(0in, 0in, 0deg)
+
+2s sawApriltag()
+jumpif(shoot) // if saw apriltag (todo check for correct apriltag) on audience side, shoot again, otherwise drive to the other side
+
+#otherside
+// go to other side
+// 0.5s drive(0in, 15in, 0deg)
+// 0.3s drive(0in, 15in, -90deg)
+// 0.8s drive(-45in, 15in, -180deg)
+// 1s drive(-45in, 130in, -180deg)
+// 1s drive(0in, 130in, -180deg)
+
+#shoot
+
+// shoot
+0s intake(2800rpm)
+0.5s autotarget(true)
+2s shooter(3181rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+shooter(0rpm)
+feed(0rpm)
+intake(0rpm)
+
+
+

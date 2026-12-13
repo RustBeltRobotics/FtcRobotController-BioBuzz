@@ -67,9 +67,15 @@ public abstract class Robot extends LinearOpMode {
 
     double barpos = 0.73;
 
-    double BAR_OFFSET = -0.12; // A TEAM
 
-//    double BAR_OFFSET = 0.00; // B TEAM
+    String ROBOT = "A"; // A TEAM
+//    String ROBOT = "B"; // B TEAM
+
+
+
+//    double BAR_OFFSET = -0.12; // A TEAM
+
+    double BAR_OFFSET = 0.00; // B TEAM
 
     protected void initHardware() {
 //        Rev9AxisImu.Parameters parameters = new Rev9AxisImu.Parameters(new Rev9AxisImuOrientationOnRobot(Rev9AxisImuOrientationOnRobot.LogoFacingDirection.UP, Rev9AxisImuOrientationOnRobot.I2cPortFacingDirection.BACKWARD));
@@ -84,6 +90,16 @@ public abstract class Robot extends LinearOpMode {
         System.out.println(this.FIELDSIDE);
 
         myOtos = hardwareMap.tryGet(SparkFunOTOS.class, "otos0");
+
+        if (ROBOT.equals("A")) {
+            System.out.println("[team] A team");
+            this.BAR_OFFSET = -0.12; // A TEAM
+        } else if (ROBOT.equals("B")) {
+            System.out.println("[team] B team");
+            this.BAR_OFFSET = 0.00; // B TEAM
+            myOtos.setLinearScalar(0.87);
+        }
+
 
 
         frontLeftDrive = hardwareMap.get(DcMotor.class, "front_left_drive");
