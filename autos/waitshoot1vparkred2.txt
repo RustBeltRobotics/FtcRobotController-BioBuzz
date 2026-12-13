@@ -1,0 +1,30 @@
+// shoot two volleys, second one is sent to opposite side if it did not flip after first volley
+// sideways thing pickup with bar
+// cfg(Kp_otos, 0.025)
+cfg(Kp_otos, 0.015)
+cfg(Kd_otos, 0.028)
+19 bar(0.73)
+
+2s shooter(3181rpm)
+intake(2800rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+0.5s feed(2700rpm)
+0.5s feed(0rpm)
+shooter(0rpm)
+feed(0rpm)
+intake(0rpm)
+
+// park
+drivespeed(0.8)
+
+0.5s drive(0in, 20in, 0deg)
+0.8s drive(41in, 20in, 0deg)
