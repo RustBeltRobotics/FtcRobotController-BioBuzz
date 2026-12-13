@@ -9,6 +9,5 @@ bar(0.73)
 drivespeed(0.8)
 
 // park
-0.5s drive(0in, 15in, 0deg)
-0.8s drive(-34in, 15in, 0deg)
-1s drive(-34in, 78in, 0deg)
+0.5s drive(0in, 20in, 0deg)
+0.8s drive(41in, 20in, 0deg)
