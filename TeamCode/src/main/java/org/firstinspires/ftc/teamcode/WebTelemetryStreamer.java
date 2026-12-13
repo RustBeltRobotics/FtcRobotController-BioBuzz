@@ -121,15 +121,15 @@ public class WebTelemetryStreamer implements Runnable {
                     Thread.sleep(10); // bad, use blocking queue instead
                 }
 
-                System.out.println("Web telemetry streamer: Client disconnected !");
+//                System.out.println("Web telemetry streamer: Client disconnected !");
                 channelMapSent = false;
             }   catch (IOException e) {
-                System.out.println("[wts] Client connection dropped: " + e.getMessage());
+//                System.out.println("[wts] Client connection dropped: " + e.getMessage());
             } catch (InterruptedException e) {
-                System.out.println("[wts] InterruptedException: + " + e.getMessage());
+//                System.out.println("[wts] InterruptedException: + " + e.getMessage());
                 //  break; // don't exit
             } finally {
-                System.out.println("Web telemetry streamer: Client disconnected !");
+//                System.out.println("Web telemetry streamer: Client disconnected !");
                 channelMapSent = false;
             }
         }

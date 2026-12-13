@@ -98,6 +98,8 @@ public abstract class Robot extends LinearOpMode {
         hubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : hubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
 
+//        for (LynxModule hub : hubs) System.out.println(hub.getDeviceName());
+
 //        shooterL_spt = new MotorSpeedTracker(shooterL, 28);
 //        shooterR_spt = new MotorSpeedTracker(shooterR, 28);
 
@@ -193,7 +195,7 @@ public abstract class Robot extends LinearOpMode {
 
     void updateBar() {
         barofnoworkyyet0.setPosition(this.barpos);
-        barofnoworkyyet1.setPosition(this.barpos);
+        barofnoworkyyet1.setPosition(-this.barpos);
     }
 
     void generalWebTelemetry() {

@@ -125,10 +125,6 @@ public class SVPUtiliserCeModeTeleop extends Robot {
         }
 
 
-//        barofnoworkyyet0.setPosition((gamepad1.right_stick_y + 1) / 2);
-//        barofnoworkyyet1.setPosition((-gamepad1.right_stick_y + 1) / 2)
-//
-
         barpos = barpos + (boolToDoubleBecauseItWontCast(gamepad1.dpad_left) - boolToDoubleBecauseItWontCast(gamepad1.dpad_right)) * 0.03;
         telemetry.addData("bar pos", barpos);
 
