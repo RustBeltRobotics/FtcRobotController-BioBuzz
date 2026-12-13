@@ -155,7 +155,7 @@ public class SVPUtiliserCeModeTeleop extends Robot {
             telemetry.addLine("otosTest");
             localizationDrive.drive(0, 0, 0);
         } else {
-
+            // todo: test this, if it doesn't work then remove
             if (!gamepad1.right_bumper) {
                 driveController.driveFieldRelative(-jsrc(gamepad1.left_stick_y), jsrc(gamepad1.left_stick_x), jsrc(gamepad1.right_stick_x));
             } else {

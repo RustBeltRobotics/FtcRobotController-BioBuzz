@@ -28,7 +28,6 @@ import java.util.regex.Pattern;
  * Commands:  drive(x in, y in, heading deg) | intake([rpm]) | feed([rpm]) | shooter([rpm]) | autotarget(bool)
  * Omitted rpm falls back to the web interface parameter (intake_speed / feeder_speed / shooter_speed).
  */
-@Autonomous(name = "Auto Base", group = "Robot")
 public class AutoBase extends Robot {
 
     public String SCRIPT;
@@ -118,6 +117,7 @@ public class AutoBase extends Robot {
         commands.put("drivespeed", a -> localizationDrive.speedLimit = num(a[0]));
     }
 
+
     @Override
     public void runOpMode() {
         perftime = new PerfTimer();
@@ -130,35 +130,7 @@ public class AutoBase extends Robot {
         // Posted by Knubo, modified by community. See post 'Timeline' for change history
         // Retrieved 2026-12-05, License - CC BY-SA 3.0
 
-        int triesl = 4;
-        boolean exited = false;
-        while (triesl > 0) {
-            triesl--;
-            try (BufferedReader br = new BufferedReader(new FileReader("/mnt/sdcard/auto_script.txt"))) {
-                StringBuilder sb = new StringBuilder();
-                String line = br.readLine();
-
-                while (line != null) {
-                    sb.append(line);
-                    sb.append(System.lineSeparator());
-                    line = br.readLine();
-                }
-                SCRIPT = sb.toString();
-                if (SCRIPT.length() > 0) {
-                    exited = true;
-                    break;
-                }
-            } catch (IOException e) {
-                System.out.println(e);
-            }
-        }
-
-        if (!exited) {
-            System.out.println("still len 0");
-        }
-
-
-        this.prog = parse(SCRIPT); // parse before start so script errors show up during init
+        this.prog = parse(this.SCRIPT);
         telemetry.addData("script", prog.steps.size() + " steps OK");
         telemetry.update();
 
@@ -187,6 +159,38 @@ public class AutoBase extends Robot {
 
         webInterface.stop();
         try { webTelemetryStreamer.stop(); } catch (IOException e) {}
+    }
+
+    public String loadScriptFromFile(String path) { // "/mnt/sdcard/auto_script.txt"
+        int triesl = 4;
+        boolean exited = false;
+        String script = "";
+        while (triesl > 0) {
+            triesl--;
+            try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+                StringBuilder sb = new StringBuilder();
+                String line = br.readLine();
+
+                while (line != null) {
+                    sb.append(line);
+                    sb.append(System.lineSeparator());
+                    line = br.readLine();
+                }
+                script = sb.toString();
+                if (script.length() > 0) {
+                    exited = true;
+                    break;
+                }
+            } catch (IOException e) {
+                System.out.println(e);
+            }
+        }
+
+        if (!exited) {
+            System.out.println("still len 0");
+        }
+
+        return script;
     }
 
     /** One loop iteration: same update order as the teleop, with the driver input replaced by script state. */

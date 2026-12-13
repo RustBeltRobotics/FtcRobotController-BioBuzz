@@ -41,8 +41,8 @@ jumpif(audience) // if saw apriltag (todo check for correct apriltag) on audienc
 
 #otherside
 // go to other side
-0.5s drive(-55in, 20in, 0deg)
-1s drive(-55in, 90in, 0deg)
+0.5s drive(-45in, 20in, -90deg)
+1s drive(-45in, 90in, -90deg)
 1s drive(0in, 90in, -180deg)
 
 jump(shoot)
