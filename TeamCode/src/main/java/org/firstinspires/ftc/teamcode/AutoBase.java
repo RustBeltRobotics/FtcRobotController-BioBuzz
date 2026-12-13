@@ -134,8 +134,9 @@ public abstract class AutoBase extends Robot {
         telemetry.update();
 
         resetMechanisms();
+    }
 
-        waitForStart();
+    public void runopmodeAfterStart() {
         localizationDrive = new LocalizationDrive(localization, telemetry, webInterface, imu, frontRightDrive, frontLeftDrive, backLeftDrive, backRightDrive);
         localization.updatePosition();
         initAprilTag();
