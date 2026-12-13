@@ -95,9 +95,14 @@ public class WebInterface implements Runnable {
 
     public void stop() {
         try {
-            System.out.println("Stopping web interface...");
-            this.serverSocket.close(); // TODO: make this more graceful
-        } catch (IOException e) {
+            try {
+                System.out.println("Stopping web interface...");
+                this.serverSocket.close(); // TODO: make this more graceful
+            } catch (IOException e) {
+                System.out.print("Uh oh when stopping server (.stop()):");
+                System.out.println(e.getMessage());
+            }
+        } catch (Exception e) {
             System.out.print("Uh oh when stopping server (.stop()):");
             System.out.println(e.getMessage());
         }

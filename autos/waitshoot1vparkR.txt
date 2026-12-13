@@ -3,7 +3,7 @@
 // cfg(Kp_otos, 0.025)
 cfg(Kp_otos, 0.015)
 cfg(Kd_otos, 0.028)
-19 bar(0.73)
+//19s bar(0.73)
 
 2s shooter(3181rpm)
 intake(2800rpm)
@@ -24,7 +24,7 @@ feed(0rpm)
 intake(0rpm)
 
 // park
-drivespeed(0.8)
+drivespeed(0.4)
 
-0.5s drive(0in, 20in, 0deg)
-0.8s drive(41in, 20in, 0deg)
+1s drive(0in, 15in, 0deg)
+1s drive(32in, 15in, 0deg)
