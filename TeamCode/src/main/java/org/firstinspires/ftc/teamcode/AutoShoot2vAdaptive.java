@@ -1,8 +1,10 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
-@Autonomous(name = "Auto Shoot 2-v Adaptive", group = "Robot")
+//@Autonomous(name = "Auto Shoot 2-v Adaptive", group = "Robot")
+@Disabled
 public class AutoShoot2vAdaptive extends AutoBase {
     AutoShoot2vAdaptive() {
         super();

@@ -123,7 +123,7 @@ public abstract class AutoBase extends Robot {
         perftime.start("init");
         initHardware();
         initWebConfigStuff();
-        turret = new Turret(turret0, turret1, shooterL, shooterR, telemetry, webInterface);
+        turret = new Turret(turret0, turret1, shooterL, shooterR, telemetry, webInterface, FIELDSIDE);
 
         // Source - https://stackoverflow.com/a/4716623
         // Posted by Knubo, modified by community. See post 'Timeline' for change history

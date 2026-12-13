@@ -32,13 +32,16 @@ public class Turret {
     DcMotor shooterL;
     DcMotor shooterR;
 
-    public Turret(Servo turret0, Servo turret1, DcMotor shooterL, DcMotor shooterR, Telemetry telemetry, WebInterface webInterface) {
+    String FIELDSIDE;
+
+    public Turret(Servo turret0, Servo turret1, DcMotor shooterL, DcMotor shooterR, Telemetry telemetry, WebInterface webInterface, String FIELDSIDE) {
         this.turret0 = turret0;
         this.turret1 = turret1;
         this.shooterL = shooterL;
         this.shooterR = shooterR;
         this.telemetry = telemetry;
         this.webInterface = webInterface;
+        this.FIELDSIDE = FIELDSIDE;
 
         apriltagRotationController = new PIDController(0.0, 0.0, 0.0);
     }
@@ -90,12 +93,15 @@ public class Turret {
                 if (detection instanceof AprilTagClusterDetection) {
                     String name = ((AprilTagClusterDetection) detection).metadata.name;
 
-//                    if (name.equals("RED SCORING") || name.equals("RED AUDIENCE")) {
-//
-//                    }
-
-                    if (!(name.equals("BLUE SCORING") || name.equals("BLUE AUDIENCE"))) {
-                        continue;
+                    // fix
+                    if (this.FIELDSIDE.equals("RED")) {
+                        if (!(name.equals("RED SCORING") || name.equals("RED AUDIENCE"))) {
+                            continue;
+                        }
+                    } else if (this.FIELDSIDE.equals("BLUE")) {
+                        if (!(name.equals("BLUE SCORING") || name.equals("BLUE AUDIENCE"))) {
+                            continue;
+                        }
                     }
 
                     if (detection.ftcPose != null) {

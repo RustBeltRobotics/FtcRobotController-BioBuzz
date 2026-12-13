@@ -22,8 +22,7 @@ public abstract class SVPUtiliserCeModeTeleop extends Robot {
 
     String FIELDSIDE = "BLUE";
 
-    @Override
-    public void runOpMode() {
+    public void runnow() {
         perftime = new PerfTimer();
 
         perftime.start("init");
@@ -34,7 +33,7 @@ public abstract class SVPUtiliserCeModeTeleop extends Robot {
 
         initWebConfigStuff();
 
-        turret = new Turret(turret0, turret1, shooterL, shooterR, telemetry, webInterface);
+        turret = new Turret(turret0, turret1, shooterL, shooterR, telemetry, webInterface, FIELDSIDE);
 
         resetMechanisms();
 
