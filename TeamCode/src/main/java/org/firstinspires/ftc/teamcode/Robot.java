@@ -63,6 +63,8 @@ public abstract class Robot extends LinearOpMode {
 
     Localization localization;
 
+    String FIELDSIDE;
+
     double barpos = 0.73;
 
     double BAR_OFFSET = -0.12; // A TEAM
@@ -78,6 +80,8 @@ public abstract class Robot extends LinearOpMode {
         imu.initialize(parameters);
 
         System.out.println("MAIN ACTUAL OPCODE YAY A");
+        System.out.println("field side:");
+        System.out.println(this.FIELDSIDE);
 
         myOtos = hardwareMap.tryGet(SparkFunOTOS.class, "otos0");
 

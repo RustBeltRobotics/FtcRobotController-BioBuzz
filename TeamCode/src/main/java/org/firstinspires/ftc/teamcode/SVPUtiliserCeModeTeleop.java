@@ -10,8 +10,8 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import java.io.IOException;
 
 
-@TeleOp(name = "Robot: Field Relative Mecanum Drive MAIN YAY", group = "Robot")
-public class SVPUtiliserCeModeTeleop extends Robot {
+//@TeleOp(name = "Robot: Field Relative Mecanum Drive MAIN YAY", group = "Robot")
+public abstract class SVPUtiliserCeModeTeleop extends Robot {
     Toggler aToggler = new Toggler();
     Toggler yToggler = new Toggler();
     ElapsedTime mainLoopTimer;
@@ -20,11 +20,15 @@ public class SVPUtiliserCeModeTeleop extends Robot {
     LocalizationDrive localizationDrive;
     DriveController driveController;
 
+    String FIELDSIDE = "BLUE";
+
     @Override
     public void runOpMode() {
         perftime = new PerfTimer();
 
         perftime.start("init");
+
+        telemetry.addData("field side:", FIELDSIDE);
 
         initHardware();
 
