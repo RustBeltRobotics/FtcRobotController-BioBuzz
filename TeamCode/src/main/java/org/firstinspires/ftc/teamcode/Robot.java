@@ -65,6 +65,8 @@ public abstract class Robot extends LinearOpMode {
 
     double barpos = 0.73;
 
+    double BAR_OFFSET = 0.0;
+
     protected void initHardware() {
 //        Rev9AxisImu.Parameters parameters = new Rev9AxisImu.Parameters(new Rev9AxisImuOrientationOnRobot(Rev9AxisImuOrientationOnRobot.LogoFacingDirection.UP, Rev9AxisImuOrientationOnRobot.I2cPortFacingDirection.BACKWARD));
 //        imu = hardwareMap.get(Rev9AxisImu.class, "external_imu");
@@ -194,8 +196,8 @@ public abstract class Robot extends LinearOpMode {
     }
 
     void updateBar() {
-        barofnoworkyyet0.setPosition(this.barpos);
-        barofnoworkyyet1.setPosition(-this.barpos);
+        barofnoworkyyet0.setPosition(this.barpos  + BAR_OFFSET);
+        barofnoworkyyet1.setPosition(-this.barpos + BAR_OFFSET);
     }
 
     void generalWebTelemetry() {
